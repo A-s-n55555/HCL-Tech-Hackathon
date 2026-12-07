@@ -32,6 +32,7 @@
       <div class="card ph-card"><div class="card-body">
         <h2 class="h5">First user (Admin)</h2>
         {% include "accounts/_field.html" with field=form.name %}
+        {% include "accounts/_field.html" with field=form.designation %}
         {% include "accounts/_field.html" with field=form.email %}
         {% include "accounts/_field.html" with field=form.mobile %}
         {% include "accounts/_field.html" with field=form.password1 %}

@@ -30,6 +30,8 @@ class RegistrationForm(forms.Form):
     )
     # First user (becomes the company Admin)
     name = forms.CharField(label="Your name", max_length=120)
+    designation = forms.CharField(label="Designation", max_length=100, required=False,
+                                  help_text="Your job title, e.g. Director or Head of Procurement")
     email = forms.EmailField(label="Work email")
     mobile = forms.CharField(label="Mobile", max_length=15, validators=[validate_mobile])
     password1 = forms.CharField(label="Password", strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
@@ -88,6 +90,8 @@ class AddUserForm(forms.Form):
 
     name = forms.CharField(max_length=120)
     email = forms.EmailField()
+    designation = forms.CharField(max_length=100, required=False, help_text="Job title, e.g. Head of IT")
+    mobile = forms.CharField(max_length=15, required=False, validators=[validate_mobile])
     role = forms.ChoiceField(choices=User.Role.choices)
     approver_type = forms.ChoiceField(choices=[("", "-")] + list(User.ApproverType.choices), required=False)
     cost_center = forms.ModelChoiceField(queryset=CostCenter.objects.none(), required=False)

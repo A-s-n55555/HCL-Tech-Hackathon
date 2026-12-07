@@ -71,17 +71,20 @@ pytest apps/knowledge -k injection         # one area
 
 ## Demo accounts (password `Demo@1234`)
 
-| Login | Role | Approver type | Company / cost center |
-| --- | --- | --- | --- |
-| rohan.mehta@meridian-ind.example | Buyer | - | Meridian, CC-PUN-IT (main demo buyer) |
-| meera.pillai@meridian-ind.example | Buyer | - | Meridian, CC-HYD-OPS |
-| suresh.menon@meridian-ind.example | Approver | Department head | Meridian (head of both cost centers) |
-| kavita.rao@meridian-ind.example | Approver | Finance controller | Meridian |
-| lakshmi.iyer@meridian-ind.example | Approver | CFO | Meridian |
-| vikram.shah@meridian-ind.example | Manager | Procurement manager | Meridian |
-| neeraj.bhat@meridian-ind.example | Finance | - | Meridian |
-| admin@meridian-ind.example | Company admin | - | Meridian |
-| anand.kulkarni@zenith-tex.example | Buyer | - | Zenith Textiles (isolation tests) |
+| Login | Designation | Role | Approver type | Company / cost center |
+| --- | --- | --- | --- | --- |
+| rohan.mehta@meridian-ind.example | IT Procurement Executive, Pune | Buyer | - | Meridian, CC-PUN-IT (main demo buyer) |
+| meera.pillai@meridian-ind.example | Operations Executive, Hyderabad | Buyer | - | Meridian, CC-HYD-OPS |
+| suresh.menon@meridian-ind.example | Head of IT and Operations | Approver | Department head | Meridian (head of both cost centers) |
+| kavita.rao@meridian-ind.example | Financial Controller | Approver | Finance controller | Meridian |
+| lakshmi.iyer@meridian-ind.example | Chief Financial Officer | Approver | CFO | Meridian |
+| vikram.shah@meridian-ind.example | Head of Procurement | Manager | Procurement manager | Meridian |
+| neeraj.bhat@meridian-ind.example | Accounts Payable Officer | Finance | - | Meridian |
+| admin@meridian-ind.example | Company Administrator | Company admin | - | Meridian |
+| anand.kulkarni@zenith-tex.example | Administration Buyer, Surat | Buyer | - | Zenith Textiles (isolation tests) |
+
+Every account has a profile menu (top right) and a **My profile** page at `/profile/`: designation, role,
+approver type, company, cost centers with remaining budget and, for approvers, their bands in the approval matrix.
 
 The demo date is frozen at **25 November 2026** (`PROCUREHUB_DEMO_DATE`) so the seed data behaves the same on
 every run.

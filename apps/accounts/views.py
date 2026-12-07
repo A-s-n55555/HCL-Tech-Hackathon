@@ -14,7 +14,7 @@ from apps.core.permissions import role_required
 from apps.core.tenancy import get_for_org_or_404
 
 from .forms import AddUserForm, EmailAuthenticationForm, RegistrationForm
-from .services import home_url_name, register_company, run_gstin_check
+from .services import home_url_name, profile_context, register_company, run_gstin_check
 
 
 @require_http_methods(["GET", "POST"])
@@ -60,6 +60,12 @@ def home_redirect(request):
 
 
 @login_required
+def profile(request):
+    """My profile: name, designation, role, company, cost center and approval authority. All roles."""
+    return render(request, "accounts/profile.html", profile_context(request.user))
+
+
+@login_required
 @role_required(User.Role.ADMIN)
 @require_http_methods(["GET", "POST"])
 def company_admin(request):
@@ -90,6 +96,7 @@ def company_admin(request):
                 data = add_form.cleaned_data
                 new_user = User.objects.create_user(
                     email=data["email"], password=data["password"], name=data["name"], organization=org,
+                    designation=data.get("designation", "").strip(), mobile=data.get("mobile", "").strip(),
                     role=data["role"], approver_type=data.get("approver_type") or "", cost_center=data.get("cost_center"),
                 )
                 audit(request.user, org, "USER_INVITED", new_user, {"email": new_user.email, "role": new_user.role})

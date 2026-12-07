@@ -46,17 +46,33 @@ COST_CENTERS = [
 ]
 
 USERS = [
-    # key, email, name, role, approver_type, org, default cost center
-    ("rohan", "rohan.mehta@meridian-ind.example", "Rohan Mehta", "BUYER", "", "MI-00418", "CC-PUN-IT"),
-    ("meera", "meera.pillai@meridian-ind.example", "Meera Pillai", "BUYER", "", "MI-00418", "CC-HYD-OPS"),
-    ("suresh", "suresh.menon@meridian-ind.example", "Suresh Menon", "APPROVER", "DEPT_HEAD", "MI-00418", None),
-    ("kavita", "kavita.rao@meridian-ind.example", "Kavita Rao", "APPROVER", "FIN_CONTROLLER", "MI-00418", None),
-    ("neeraj", "neeraj.bhat@meridian-ind.example", "Neeraj Bhat", "FINANCE", "", "MI-00418", None),
-    ("vikram", "vikram.shah@meridian-ind.example", "Vikram Shah", "MANAGER", "PROC_MANAGER", "MI-00418", None),
-    ("lakshmi", "lakshmi.iyer@meridian-ind.example", "Lakshmi Iyer", "APPROVER", "CFO", "MI-00418", None),
-    ("admin", "admin@meridian-ind.example", "Meridian Admin", "ADMIN", "", "MI-00418", None),
-    ("anand", "anand.kulkarni@zenith-tex.example", "Anand Kulkarni", "BUYER", "", "ZT-00207", "CC-SUR-ADM"),
+    # key, email, name, role, approver_type, org, default cost center, designation
+    ("rohan", "rohan.mehta@meridian-ind.example", "Rohan Mehta", "BUYER", "", "MI-00418", "CC-PUN-IT",
+     "IT Procurement Executive, Pune"),
+    ("meera", "meera.pillai@meridian-ind.example", "Meera Pillai", "BUYER", "", "MI-00418", "CC-HYD-OPS",
+     "Operations Executive, Hyderabad"),
+    ("suresh", "suresh.menon@meridian-ind.example", "Suresh Menon", "APPROVER", "DEPT_HEAD", "MI-00418", None,
+     "Head of IT and Operations"),
+    ("kavita", "kavita.rao@meridian-ind.example", "Kavita Rao", "APPROVER", "FIN_CONTROLLER", "MI-00418", None,
+     "Financial Controller"),
+    ("neeraj", "neeraj.bhat@meridian-ind.example", "Neeraj Bhat", "FINANCE", "", "MI-00418", None,
+     "Accounts Payable Officer"),
+    ("vikram", "vikram.shah@meridian-ind.example", "Vikram Shah", "MANAGER", "PROC_MANAGER", "MI-00418", None,
+     "Head of Procurement"),
+    ("lakshmi", "lakshmi.iyer@meridian-ind.example", "Lakshmi Iyer", "APPROVER", "CFO", "MI-00418", None,
+     "Chief Financial Officer"),
+    ("admin", "admin@meridian-ind.example", "Meridian Admin", "ADMIN", "", "MI-00418", None,
+     "Company Administrator"),
+    ("anand", "anand.kulkarni@zenith-tex.example", "Anand Kulkarni", "BUYER", "", "ZT-00207", "CC-SUR-ADM",
+     "Administration Buyer, Surat"),
 ]
+
+# Synthetic mobile numbers shown on the profile page
+MOBILES = {
+    "rohan": "9876500101", "meera": "9876500102", "suresh": "9876500103", "kavita": "9876500104",
+    "neeraj": "9876500105", "vikram": "9876500106", "lakshmi": "9876500107", "admin": "9876500108",
+    "anand": "9876500109",
+}
 
 # Cost center heads (Department-head approvers)
 HEADS = {"CC-PUN-IT": "suresh", "CC-HYD-OPS": "suresh"}
@@ -74,11 +90,13 @@ def seed(ctx):
             organization=ctx.org[org_code], code=code, name=name, annual_budget=budget, spent=spent
         )
 
-    for key, email, name, role, approver_type, org_code, cc_code in USERS:
+    for key, email, name, role, approver_type, org_code, cc_code, designation in USERS:
         ctx.user[key] = User.objects.create_user(
             email=email,
             password=DEMO_PASSWORD,
             name=name,
+            designation=designation,
+            mobile=MOBILES.get(key, ""),
             role=role,
             approver_type=approver_type,
             organization=ctx.org[org_code],
