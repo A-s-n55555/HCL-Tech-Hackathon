@@ -1,7 +1,5 @@
 
-# M3 guide: what was built and how it works (your personal notes, not committed)
-
-This file is git-ignored (listed in `.git/info/exclude`), so it stays on your machine only.
+# M3 guide: what was built and how it works
 
 ## 1. Your role in one line
 
@@ -11,7 +9,7 @@ check -> release for payment), plus QA, the AI evaluation and the evidence docum
 ## 2. How to run it
 
 ```bash
-cd /data/nishant/rishabh/HCL_rishabh
+cd HCL-Tech-Hackathon
 source .venv/bin/activate
 python manage.py migrate
 python manage.py seed_demo --reset      # demo data for everyone (M1, M2, M3)
@@ -59,7 +57,7 @@ Neeraj = finance.
 | `apps/procurement/tests/fixtures.py`       | shared test setup for all 3 M3 apps                                                       |
 | `apps/orders/`                             | purchase orders, goods receipts, the signal receiver (I-32), PO lines for matching (I-33) |
 | `apps/invoices/`                           | invoices, three-way match, release, tiles on the finance page                             |
-| `templates/procurement                       | orders                                                                                    |
+| `templates/procurement/`, `templates/orders/`, `templates/invoices/` | the HTML pages |
 | `knowledge_base/` (your 4 files)           | delivery rules, returns/warranty, invoicing, VL-14 PDF datasheet (+ `.meta`)            |
 | `scripts/ai_eval.py` + `eval_cases.json` | runs 17 test questions against AI-A and AI-B and writes `docs/eval_results.md`          |
 | `scripts/smoke.sh`                         | opens every page as each role and checks it loads                                         |
