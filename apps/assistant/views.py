@@ -2,7 +2,7 @@
 from django.shortcuts import render
 
 from apps.core.models import CostCenter
-from apps.core.permissions import role_required
+from apps.core.permissions import active_company_required, role_required
 
 EXAMPLES = [
     "We are setting up a 20-seat delivery center in Pune. Every seat needs a laptop, monitor, dock and chair. "
@@ -22,6 +22,7 @@ def requisition_prefill_available():
 
 
 @role_required("BUYER")
+@active_company_required
 def assistant_page(request):
     org = request.user.organization
     return render(request, "assistant/assistant.html", {

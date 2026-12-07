@@ -6,7 +6,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.core.errors import DomainError
-from apps.core.permissions import role_required
+from apps.core.permissions import active_company_required, role_required
 
 from .cart import add_quantity, get_cart_summary
 from .forms import AddToCartForm
@@ -19,6 +19,7 @@ PAGE_SIZE = 20
 
 
 @role_required("BUYER")
+@active_company_required
 def item_list(request):
     query = request.GET.get("q", "").strip()
     category = request.GET.get("category", "").strip()
@@ -33,6 +34,7 @@ def item_list(request):
 
 
 @role_required("BUYER")
+@active_company_required
 def item_detail(request, sku):
     item = CatalogItem.objects.filter(sku=sku, is_active=True).select_related("supplier").first()
     tiers = tiers_for(request.user.organization, item) if item else []
@@ -46,12 +48,14 @@ def item_detail(request, sku):
 
 
 @role_required("BUYER")
+@active_company_required
 def cart_page(request):
     return render(request, "catalog/cart.html", {"summary": get_cart_summary(request.user)})
 
 
 @require_POST
 @role_required("BUYER")
+@active_company_required
 def cart_add(request):
     form = AddToCartForm(request.POST)
     if not form.is_valid():

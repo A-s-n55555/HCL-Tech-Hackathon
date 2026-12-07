@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Knowledge documents{% endblock %}
+{% block content %}
+<h1 class="h3">Knowledge documents</h1>
+<p class="text-secondary">Approved documents ingested for the knowledge assistant. In force on {{ today|date:"j M Y" }} means the version is used for answers; expired versions are kept for audit but never cited.</p>
+<div class="card ph-card"><div class="card-body">
+<table class="table table-sm align-middle mb-0">
+  <thead><tr><th>Document</th><th>Type</th><th>Version</th><th>Effective</th><th>Company</th><th>Audience</th><th>Status</th><th class="text-end">Chunks</th><th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}{% with d=row.doc %}
+    <tr>
+      <td>{{ d.title }}<div class="small text-secondary">{{ d.source_file }}</div></td>
+      <td>{{ d.get_doc_type_display }}</td>
+      <td>{{ d.version }}</td>
+      <td class="small">{{ d.effective_from|date:"j M Y" }} – {{ d.effective_to|date:"j M Y"|default:"open" }}
+        {% if row.in_force %}<span class="badge text-bg-success">In force</span>{% else %}<span class="badge text-bg-secondary">Not in force</span>{% endif %}</td>
+      <td>{{ d.organization.org_code|default:"All companies" }}</td>
+      <td class="small">{{ d.audience|join:", " }}</td>
+      <td><span class="badge {% if d.status == 'INDEXED' %}text-bg-primary{% else %}text-bg-danger{% endif %}">{{ d.get_status_display }}</span>
+        {% if d.error %}<div class="small text-secondary">{{ d.error }}</div>{% endif %}</td>
+      <td class="text-end">{{ d.chunk_count }}</td>
+      <td><button class="btn btn-sm btn-outline-secondary ph-reindex" data-id="{{ d.pk }}">Re-index</button></td>
+    </tr>
+  {% endwith %}{% empty %}
+    <tr><td colspan="9" class="text-secondary">No documents yet. Run <code>python manage.py ingest_kb knowledge_base/</code>.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.ph-reindex').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; btn.textContent = 'Indexing...';
+    try {
+      const data = await phApi.post('/api/ai/knowledge/documents/' + btn.dataset.id + '/reindex/', {});
+      btn.textContent = 'Done (' + data.document.chunkCount + ' chunks)';
+    } catch (err) {
+      btn.textContent = 'Failed'; alert(err.message);
+    }
+  });
+});
+</script>
+{% endblock %}

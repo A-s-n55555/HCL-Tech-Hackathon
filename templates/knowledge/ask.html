@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Ask ProcureHub{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-1"><i class="bi bi-journal-text"></i> Ask ProcureHub</h1>
+    <p class="text-secondary">Answers come only from approved documents for {{ current_org.legal_name|default:"your company" }}, with sources and a confidence level. If the documents do not say, the assistant says so.</p>
+    <div class="card ph-card">
+      <div class="card-body">
+        <div id="ph-chat" class="ph-chat d-flex flex-column gap-3 mb-3" aria-live="polite">
+          <div class="text-secondary small" id="ph-empty">Ask about approval limits, payment terms, delivery and goods receipt, returns and warranty, or invoice rules.</div>
+        </div>
+        <form id="ph-ask-form" class="d-flex flex-column gap-2" autocomplete="off">
+          <div class="input-group">
+            <input type="text" id="ph-question" class="form-control" maxlength="500" placeholder="e.g. Who needs to approve an order of INR 15 lakh?" aria-label="Your question" required>
+            <select id="ph-doctype" class="form-select flex-grow-0 w-auto" aria-label="Document type">
+              <option value="">All documents</option>
+              {% for value, label in doc_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit" id="ph-ask-btn">
+              <span class="spinner-border spinner-border-sm d-none" id="ph-spinner" aria-hidden="true"></span> Ask
+            </button>
+          </div>
+          <div class="invalid-feedback d-block" id="ph-error"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card ph-card mb-4"><div class="card-body">
+      <h2 class="h6">Try asking</h2>
+      <div class="d-flex flex-column gap-2">
+        {% for q in examples %}<button type="button" class="btn btn-sm btn-outline-secondary text-start ph-example">{{ q }}</button>{% endfor %}
+      </div>
+    </div></div>
+    <div class="card ph-card"><div class="card-body">
+      <h2 class="h6">Documents you can search</h2>
+      <ul class="list-unstyled small mb-0">
+        {% for d in visible_docs %}
+          <li class="mb-1"><i class="bi bi-file-earmark-text"></i> {{ d.title }} <span class="badge text-bg-light">v{{ d.version }}</span></li>
+        {% empty %}<li class="text-secondary">No documents are indexed yet.</li>{% endfor %}
+      </ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/ask.js' %}"></script>{% endblock %}

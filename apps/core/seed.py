@@ -1,37 +1,96 @@
-"""
-Core demo data (synthetic). STAND-IN written by M2 so the catalogue and assistant can be demoed;
-owner M1, whose seed (9 users, sequences) wins on merge.
+"""Core seed: companies, cost centers, demo users and document sequences. Owner: M1.
+
+All data is synthetic (Appendix A of the design document). Password for every demo user: Demo@1234.
+Keys put on ctx for later seeds: ctx.org['MI-00418'], ctx.user['rohan'], ctx.cost_center['CC-PUN-IT'].
 """
 from decimal import Decimal
 
-from .models import CostCenter, Organization, User
+from .models import CostCenter, DocumentSequence, Organization, User
 
-PASSWORD = "Demo@1234"
+DEMO_PASSWORD = "Demo@1234"
+
+ORGANIZATIONS = [
+    {
+        "org_code": "MI-00418",
+        "legal_name": "Meridian Industries Private Limited",
+        "company_type": Organization.CompanyType.PRIVATE_LIMITED,
+        "gstin": "36ABCDE1234F1Z5",
+        "pan": "ABCDE1234F",
+        "state": "Telangana",
+        "address": "Plot 14, HITEC City Road, Madhapur, Hyderabad",
+        "pin_code": "500081",
+        "payment_terms_days": 30,
+        "credit_limit": Decimal("5000000.00"),
+        "status": Organization.Status.ACTIVE,
+    },
+    {
+        "org_code": "ZT-00207",
+        "legal_name": "Zenith Textiles Private Limited",
+        "company_type": Organization.CompanyType.PRIVATE_LIMITED,
+        "gstin": "24FGHIJ5678K1Z2",
+        "pan": "FGHIJ5678K",
+        "state": "Gujarat",
+        "address": "Unit 7, Ring Road Textile Market, Surat",
+        "pin_code": "395002",
+        "payment_terms_days": 45,
+        "credit_limit": Decimal("3000000.00"),
+        "status": Organization.Status.ACTIVE,
+    },
+]
+
+COST_CENTERS = [
+    # org, code, name, annual budget, spent
+    ("MI-00418", "CC-PUN-IT", "Pune Delivery Center IT", Decimal("5000000.00"), Decimal("3150000.00")),
+    ("MI-00418", "CC-HYD-OPS", "Hyderabad Office Operations", Decimal("4000000.00"), Decimal("1506000.00")),
+    ("ZT-00207", "CC-SUR-ADM", "Surat Head Office Administration", Decimal("2500000.00"), Decimal("400000.00")),
+]
+
+USERS = [
+    # key, email, name, role, approver_type, org, default cost center
+    ("rohan", "rohan.mehta@meridian-ind.example", "Rohan Mehta", "BUYER", "", "MI-00418", "CC-PUN-IT"),
+    ("meera", "meera.pillai@meridian-ind.example", "Meera Pillai", "BUYER", "", "MI-00418", "CC-HYD-OPS"),
+    ("suresh", "suresh.menon@meridian-ind.example", "Suresh Menon", "APPROVER", "DEPT_HEAD", "MI-00418", None),
+    ("kavita", "kavita.rao@meridian-ind.example", "Kavita Rao", "APPROVER", "FIN_CONTROLLER", "MI-00418", None),
+    ("neeraj", "neeraj.bhat@meridian-ind.example", "Neeraj Bhat", "FINANCE", "", "MI-00418", None),
+    ("vikram", "vikram.shah@meridian-ind.example", "Vikram Shah", "MANAGER", "PROC_MANAGER", "MI-00418", None),
+    ("lakshmi", "lakshmi.iyer@meridian-ind.example", "Lakshmi Iyer", "APPROVER", "CFO", "MI-00418", None),
+    ("admin", "admin@meridian-ind.example", "Meridian Admin", "ADMIN", "", "MI-00418", None),
+    ("anand", "anand.kulkarni@zenith-tex.example", "Anand Kulkarni", "BUYER", "", "ZT-00207", "CC-SUR-ADM"),
+]
+
+# Cost center heads (Department-head approvers)
+HEADS = {"CC-PUN-IT": "suresh", "CC-HYD-OPS": "suresh"}
+
+# Next numbers: REQ-2026-0457, PO-MI-26-00795, GRN-26-0220
+SEQUENCES = {"REQ-2026": 456, "PO-MI-26": 794, "GRN-26": 219, "ORG": 0}
 
 
 def seed(ctx):
-    meridian = Organization.objects.create(
-        org_code="MI-00418", legal_name="Meridian Industries Private Limited",
-        gstin="36ABCDE1234F1Z5", payment_terms_days=30, status=Organization.Status.ACTIVE)
-    zenith = Organization.objects.create(
-        org_code="ZT-00207", legal_name="Zenith Textiles", gstin="27ZYXWV9876K1Z2",
-        payment_terms_days=45, status=Organization.Status.ACTIVE)
-    pun = CostCenter.objects.create(organization=meridian, code="CC-PUN-IT", name="Pune Delivery Center IT",
-                                    annual_budget=Decimal("5000000"), spent=Decimal("3150000"))
-    hyd = CostCenter.objects.create(organization=meridian, code="CC-HYD-OPS", name="Hyderabad Operations",
-                                    annual_budget=Decimal("3000000"), spent=Decimal("1200000"))
-    znt = CostCenter.objects.create(organization=zenith, code="CC-SUR-IT", name="Surat IT",
-                                    annual_budget=Decimal("2000000"), spent=Decimal("500000"))
-    users = {
-        "rohan": User.objects.create_user("rohan.mehta@meridian-ind.example", PASSWORD, name="Rohan Mehta",
-                                          organization=meridian, cost_center=pun, role=User.Role.BUYER),
-        "meera": User.objects.create_user("meera.pillai@meridian-ind.example", PASSWORD, name="Meera Pillai",
-                                          organization=meridian, cost_center=hyd, role=User.Role.BUYER),
-        "anand": User.objects.create_user("anand.kulkarni@zenith-tex.example", PASSWORD, name="Anand Kulkarni",
-                                          organization=zenith, cost_center=znt, role=User.Role.BUYER),
-        "neeraj": User.objects.create_user("neeraj.bhat@meridian-ind.example", PASSWORD, name="Neeraj Bhat",
-                                           organization=meridian, role=User.Role.FINANCE),
-    }
-    ctx.update(orgs={"MI-00418": meridian, "ZT-00207": zenith},
-               cost_centers={"CC-PUN-IT": pun, "CC-HYD-OPS": hyd, "CC-SUR-IT": znt}, users=users)
-    return ctx
+    for data in ORGANIZATIONS:
+        ctx.org[data["org_code"]] = Organization.objects.create(**data)
+
+    for org_code, code, name, budget, spent in COST_CENTERS:
+        ctx.cost_center[code] = CostCenter.objects.create(
+            organization=ctx.org[org_code], code=code, name=name, annual_budget=budget, spent=spent
+        )
+
+    for key, email, name, role, approver_type, org_code, cc_code in USERS:
+        ctx.user[key] = User.objects.create_user(
+            email=email,
+            password=DEMO_PASSWORD,
+            name=name,
+            role=role,
+            approver_type=approver_type,
+            organization=ctx.org[org_code],
+            cost_center=ctx.cost_center.get(cc_code) if cc_code else None,
+        )
+
+    for cc_code, user_key in HEADS.items():
+        cc = ctx.cost_center[cc_code]
+        cc.head = ctx.user[user_key]
+        cc.save(update_fields=["head"])
+
+    for key, value in SEQUENCES.items():
+        DocumentSequence.objects.update_or_create(key=key, defaults={"last_value": value})
+
+    ctx.log(f"core: {len(ctx.org)} companies, {len(ctx.cost_center)} cost centers, {len(ctx.user)} users")

@@ -10,7 +10,7 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def _fast_and_offline(settings):
+def m2_test_settings(settings):
     settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
     settings.AI = {**settings.AI, "PROVIDER": "fake"}
     settings.PROCUREHUB = {**settings.PROCUREHUB, "DEMO_DATE": "2026-11-25", "GST_RATE": "0.18",
@@ -22,9 +22,10 @@ def demo(db):
     from apps.catalog import seed as catalog_seed
     from apps.catalog.models import CatalogItem
     from apps.core import seed as core_seed
+    from apps.core.management.commands.seed_demo import SeedContext
     from apps.core.models import CostCenter, Organization, User
 
-    ctx = {}
+    ctx = SeedContext()
     core_seed.seed(ctx)
     catalog_seed.seed(ctx)
     return SimpleNamespace(

@@ -2,12 +2,12 @@
 import json
 
 from django.http import Http404, JsonResponse
-from django.urls import NoReverseMatch, reverse
 from django.views.decorators.http import require_POST
 
 from apps.core.errors import DomainError
 from apps.core.models import CostCenter
-from apps.core.permissions import api_error, role_required
+from apps.core.permissions import active_company_required, api_error, role_required
+from apps.core.templatetags.nav import nav_url
 from apps.core.tenancy import get_for_org_or_404
 
 from .services import MAX_MESSAGE_CHARS, run_assistant
@@ -26,6 +26,7 @@ def _json_body(request):
 
 @require_POST
 @role_required("BUYER")
+@active_company_required
 def ask(request):
     body = _json_body(request)
     if body is None:
@@ -50,6 +51,7 @@ def ask(request):
 
 @require_POST
 @role_required("BUYER")
+@active_company_required
 def add_to_requisition(request):
     """P1: draft requisition from the last recommendation (M3's I-31 prices it again from the contract)."""
     if not requisition_prefill_available():
@@ -64,8 +66,9 @@ def add_to_requisition(request):
                                                      source="AI_A")
     except DomainError as exc:
         return api_error(exc.code, exc.message, exc.status, exc.fields)
-    try:
-        url = reverse("procurement:detail", args=[requisition.pk])
-    except NoReverseMatch:
-        url = reverse("procurement:list")
+    url = nav_url("procurement:detail", requisition.pk)
+    if url == "#":
+        url = nav_url("procurement:list")
+    if url == "#":  # M3's URL names not merged yet: the app is mounted at /requisitions/
+        url = "/requisitions/"
     return JsonResponse({"requisitionId": requisition.pk, "reqNo": getattr(requisition, "req_no", ""), "url": url})

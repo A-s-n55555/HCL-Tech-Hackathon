@@ -299,7 +299,7 @@ def guard_reason(reason):
 def _add_reasons(recommendations, items, requirement, started):
     model_reasons = {}
     elapsed = time.monotonic() - started
-    budget = settings.AI["REASON_BUDGET_SECONDS"]
+    budget = settings.AI.get("REASON_BUDGET_SECONDS", 6.0)
     if recommendations and elapsed < budget:
         skus = [i.sku for i in items]
         try:

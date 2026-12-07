@@ -97,5 +97,5 @@ def seed(ctx):
         if n % 3:  # Zenith's contract covers two thirds of the generated items
             prices += _tiers(zenith, item, [(1, 9, p1 + 200), (10, 49, p10 + 200), (50, None, p50 + 200)])
     ContractPrice.objects.bulk_create(prices)
-    ctx["catalog_items"] = items
-    return ctx
+    ctx.items.update(items)
+    ctx.log(f"catalog: {len(items)} items, {len(prices)} contract prices")

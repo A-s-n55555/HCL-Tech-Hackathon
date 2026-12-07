@@ -1,4 +1,8 @@
-"""core.errors. STAND-IN written by M2 against section 5.5 of the Team guide; owner M1."""
+"""Domain errors raised by services. Owner: M1.
+
+Services raise DomainError(code, message, fields=None, status=422). HTML views turn it into a
+form error or messages.error; JSON views return core.permissions.api_error(**err.as_kwargs()).
+"""
 
 
 class DomainError(Exception):
@@ -8,3 +12,9 @@ class DomainError(Exception):
         self.message = message
         self.fields = fields or {}
         self.status = status
+
+    def as_kwargs(self):
+        return {"code": self.code, "message": self.message, "status": self.status, "fields": self.fields}
+
+    def __str__(self):
+        return f"{self.code}: {self.message}"

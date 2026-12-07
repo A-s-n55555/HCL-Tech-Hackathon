@@ -1,6 +1,15 @@
 // Cart page (owner M2): quantity changes go to POST /api/catalog/cart/items/ and the page shows the
 // re-priced cart the server returns. The browser never computes a price.
 (function () {
+  // M1's phApi throws PhApiError on non-2xx; this keeps the {ok, status, data} shape used below.
+  async function post(url, body) {
+    try {
+      return { ok: true, status: 200, data: await window.phApi.post(url, body) };
+    } catch (e) {
+      if (!(e instanceof window.PhApiError)) throw e;
+      return { ok: false, status: e.status, data: { error: { code: e.code, message: e.message, fields: e.fields } } };
+    }
+  }
   const table = document.getElementById("cart-table");
   if (!table) return;
   const errorBox = document.getElementById("cart-error");
@@ -31,7 +40,7 @@
   }
 
   async function setQty(sku, quantity) {
-    const res = await window.api.post("/api/catalog/cart/items/", { sku, quantity });
+    const res = await post("/api/catalog/cart/items/", { sku, quantity });
     if (res.ok) { errorBox.classList.add("d-none"); render(res.data); return; }
     const err = (res.data && res.data.error) || {};
     errorBox.textContent = (err.fields && Object.values(err.fields)[0]) || err.message || "Could not update the cart.";

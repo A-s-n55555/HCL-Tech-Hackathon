@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Django command-line entry point. STAND-IN (owner M1): M1's version wins on merge."""
+"""Django's command-line utility for administrative tasks. Owner: M1."""
 import os
 import sys
 

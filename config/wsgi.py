@@ -1,4 +1,4 @@
-"""WSGI entry point. STAND-IN (owner M1)."""
+"""WSGI entry point (Gunicorn). Owner: M1."""
 import os
 
 from django.core.wsgi import get_wsgi_application

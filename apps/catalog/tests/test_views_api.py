@@ -49,7 +49,10 @@ def test_cart_add_form_and_cart_page(buyer_client):
     assert response.status_code == 302 and response["Location"] == "/catalogue/cart/"
     page = buyer_client.get("/catalogue/cart/")
     assert b"1,24,000" in page.content and b"12 now, 8 on 5 Dec" in page.content
-    assert b"/requisitions/new/" in page.content
+    # The button links to M3's create page once procurement:create exists; until then it is disabled.
+    from apps.core.templatetags.nav import nav_url
+    url = nav_url("procurement:create")
+    assert (url.encode() in page.content) if url != "#" else (b"available soon" in page.content)
 
 
 def test_cart_add_rejects_bad_quantity(buyer_client):
@@ -121,3 +124,13 @@ def test_api_cart_set_errors(buyer_client):
     assert post_json(buyer_client, "/api/catalog/cart/items/", {"sku": "VL-14"}).status_code == 400
     assert post_json(buyer_client, "/api/catalog/cart/items/", {"sku": "VL-14", "quantity": -1}).status_code == 422
     assert post_json(buyer_client, "/api/catalog/cart/items/", {"sku": "NOPE", "quantity": 1}).status_code == 404
+
+
+def test_pending_company_cannot_see_prices(buyer_client, demo):
+    """PH-A5: until the GSTIN is verified, contract prices stay hidden (page 403, API COMPANY_PENDING)."""
+    demo.meridian.status = "PENDING"
+    demo.meridian.save(update_fields=["status"])
+    assert buyer_client.get("/catalogue/").status_code == 403
+    response = buyer_client.get("/api/catalog/items/VL-14/price/", {"qty": 1})
+    assert response.status_code == 403 and response.json()["error"]["code"] == "COMPANY_PENDING"
+    assert post_json(buyer_client, "/api/ai/assistant/", {"message": "laptops"}).status_code == 403

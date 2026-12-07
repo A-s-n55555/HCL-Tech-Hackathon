@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from apps.core.errors import DomainError
 from apps.core.money import money, to_json_amount
-from apps.core.permissions import api_error, role_required
+from apps.core.permissions import active_company_required, api_error, role_required
 
 from .cart import QTY_MESSAGE, get_cart_summary, set_quantity, summary_to_json
 from .models import CatalogItem
@@ -26,6 +26,7 @@ def _domain_error(exc):
 
 @require_GET
 @role_required("BUYER")
+@active_company_required
 def items(request):
     org = request.user.organization
     qs = search_contract_items(org, query=request.GET.get("q") or None, category=request.GET.get("category") or None)
@@ -39,6 +40,7 @@ def items(request):
 
 @require_GET
 @role_required("BUYER")
+@active_company_required
 def price(request, sku):
     raw = request.GET.get("qty", "")
     if not raw.isdigit() or not 1 <= int(raw) <= 10000:
@@ -65,12 +67,14 @@ def price(request, sku):
 
 @require_GET
 @role_required("BUYER")
+@active_company_required
 def cart(request):
     return JsonResponse(summary_to_json(get_cart_summary(request.user)))
 
 
 @require_POST
 @role_required("BUYER")
+@active_company_required
 def cart_set(request):
     try:
         body = json.loads(request.body or b"")

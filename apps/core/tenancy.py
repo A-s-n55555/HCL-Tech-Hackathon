@@ -1,33 +1,20 @@
-"""
-I-01 tenancy. STAND-IN written by M2 against the frozen contract; owner M1, whose version wins on merge.
+"""Company isolation helpers (I-01). Owner: M1.
 
-OrgScopedModel; Model.objects.for_org(org) -> QuerySet; get_for_org_or_404(model, org, **lookup)
+Every tenant query goes through for_org(); every object lookup through get_for_org_or_404(),
+so another company's id is a plain 404 that never reveals the object exists.
 """
-from django.db import models
 from django.http import Http404
 
-
-class OrgScopedQuerySet(models.QuerySet):
-    def for_org(self, org):
-        return self.filter(organization=org)
-
-
-class OrgScopedManager(models.Manager.from_queryset(OrgScopedQuerySet)):
-    pass
-
-
-class OrgScopedModel(models.Model):
-    organization = models.ForeignKey("core.Organization", on_delete=models.CASCADE)
-
-    objects = OrgScopedManager()
-
-    class Meta:
-        abstract = True
+from .models import OrgScopedManager, OrgScopedModel, OrgScopedQuerySet  # noqa: F401  (re-export)
 
 
 def get_for_org_or_404(model, org, **lookup):
-    """Another company's object is a 404, never a 403, so ids are not revealed."""
+    """Fetch one object of `model` that belongs to `org`, else raise Http404."""
+    if org is None:
+        raise Http404("Not found.")
+    manager = model._default_manager
+    qs = manager.for_org(org) if hasattr(manager, "for_org") else manager.filter(organization=org)
     try:
-        return model.objects.filter(organization=org).get(**lookup)
-    except model.DoesNotExist as exc:
-        raise Http404("Not found.") from exc
+        return qs.get(**lookup)
+    except (model.DoesNotExist, ValueError, TypeError):
+        raise Http404("Not found.") from None

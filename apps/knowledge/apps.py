@@ -1,0 +1,9 @@
+"""App config. Owner: M1."""
+from django.apps import AppConfig
+
+
+class KnowledgeConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.knowledge"
+    label = "knowledge"
+    verbose_name = "Knowledge assistant"

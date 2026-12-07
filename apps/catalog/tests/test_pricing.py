@@ -73,3 +73,15 @@ def test_zenith_sees_only_its_contract_items(demo):
     zenith_count = search_contract_items(demo.zenith).count()
     assert meridian_count == 132
     assert 0 < zenith_count < meridian_count
+
+
+def test_seed_demo_command_loads_catalogue(db):
+    """The real seed_demo command (M1) runs catalog.seed(ctx) after core, twice with --reset."""
+    from django.core.management import call_command
+
+    from apps.catalog.models import CatalogItem, ContractPrice
+
+    for _ in range(2):
+        call_command("seed_demo", "--reset", "--only", "core", "catalog")
+    assert CatalogItem.objects.count() == 132 and CatalogItem.objects.filter(sku="VL-14").exists()
+    assert ContractPrice.objects.filter(item__sku="VL-14").count() == 6

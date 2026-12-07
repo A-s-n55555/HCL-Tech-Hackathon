@@ -1,26 +1,31 @@
-{% load static nav %}<!doctype html>
-{# STAND-IN written by M2 (owner M1): blocks title / content / scripts as agreed in section 5.4. #}
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}ProcureHub{% endblock %} | ProcureHub</title>
+  <title>{% block title %}ProcureHub{% endblock %} · ProcureHub</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="{% static 'css/procurehub.css' %}" rel="stylesheet">
+  {% block head %}{% endblock %}
 </head>
 <body class="bg-body-tertiary">
-{% include "_nav.html" %}
-<main class="container py-4">
-  {% for message in messages %}
-    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
-      {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-  {% endfor %}
-  {% block content %}{% endblock %}
-</main>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{% static 'js/api.js' %}"></script>
-{% block scripts %}{% endblock %}
+  {% include "_nav.html" %}
+  <main class="container py-4">
+    {% if company_pending %}
+      <div class="alert alert-warning d-flex align-items-center gap-2" role="status">
+        <i class="bi bi-hourglass-split"></i>
+        <div><strong>{{ current_org.legal_name }}</strong> is pending GSTIN verification. Contract prices and requisitions unlock once it is verified.</div>
+      </div>
+    {% endif %}
+    {% include "_messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="container pb-4 small text-secondary">
+    ProcureHub is fictional. Synthetic data only. Demo date {{ demo_today|date:"j M Y" }}.
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/api.js' %}"></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

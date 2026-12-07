@@ -43,7 +43,7 @@ def test_ask_validation(buyer_client, body, status, code):
 
 def test_other_company_cost_center_is_404(buyer_client, demo):
     from apps.core.models import CostCenter
-    zenith_cc = CostCenter.objects.get(code="CC-SUR-IT")
+    zenith_cc = CostCenter.objects.get(code="CC-SUR-ADM")
     assert post(buyer_client, URL, {"message": "20 laptops", "costCenterId": zenith_cc.pk}).status_code == 404
 
 

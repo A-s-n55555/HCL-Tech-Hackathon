@@ -1,17 +1,45 @@
-{% load nav %}
-{# STAND-IN written by M2 (owner M1). #}
-<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark ph-navbar">
   <div class="container">
-    <a class="navbar-brand fw-semibold" href="/">ProcureHub</a>
+    <a class="navbar-brand fw-semibold" href="{% nav_url 'accounts:home' %}"><i class="bi bi-box-seam"></i> ProcureHub</a>
     {% if user.is_authenticated %}
-    <ul class="navbar-nav me-auto">
-      <li class="nav-item"><a class="nav-link" href="{% nav_url 'catalog:list' %}">Catalogue</a></li>
-      <li class="nav-item"><a class="nav-link" href="{% nav_url 'assistant:page' %}">Buying assistant</a></li>
-      <li class="nav-item"><a class="nav-link" href="{% nav_url 'catalog:cart' %}">Cart</a></li>
-      <li class="nav-item"><a class="nav-link" href="{% nav_url 'procurement:list' %}">Requisitions</a></li>
-    </ul>
-    <span class="navbar-text me-3 small">{{ user.name }} &middot; {{ user.organization.legal_name }}</span>
-    <form method="post" action="{% nav_url 'logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light">Sign out</button></form>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#phNav" aria-controls="phNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="phNav">
+      <ul class="navbar-nav me-auto">
+        {% if user.role == "BUYER" %}
+          <li class="nav-item"><a class="nav-link {% nav_active 'catalog:list' %}" href="{% nav_url 'catalog:list' %}">Catalogue</a></li>
+          <li class="nav-item"><a class="nav-link {% nav_active 'assistant:page' %}" href="{% nav_url 'assistant:page' %}">Buying assistant</a></li>
+          <li class="nav-item"><a class="nav-link {% nav_active 'procurement:list' %}" href="{% nav_url 'procurement:list' %}">Requisitions</a></li>
+          <li class="nav-item"><a class="nav-link {% nav_active 'orders:list' %}" href="{% nav_url 'orders:list' %}">Purchase orders</a></li>
+        {% elif user.role == "APPROVER" or user.role == "MANAGER" %}
+          <li class="nav-item"><a class="nav-link {% nav_active 'procurement:inbox' %}" href="{% nav_url 'procurement:inbox' %}">Approvals</a></li>
+        {% elif user.role == "FINANCE" %}
+          <li class="nav-item"><a class="nav-link {% nav_active 'invoices:list' %}" href="{% nav_url 'invoices:list' %}">Invoices</a></li>
+          <li class="nav-item"><a class="nav-link {% nav_active 'orders:list' %}" href="{% nav_url 'orders:list' %}">Purchase orders</a></li>
+        {% elif user.role == "ADMIN" %}
+          <li class="nav-item"><a class="nav-link {% nav_active 'accounts:company' %}" href="{% nav_url 'accounts:company' %}">Company</a></li>
+          <li class="nav-item"><a class="nav-link {% nav_active 'knowledge:documents' %}" href="{% nav_url 'knowledge:documents' %}">Documents</a></li>
+        {% endif %}
+        <li class="nav-item"><a class="nav-link {% nav_active 'knowledge:ask' %}" href="{% nav_url 'knowledge:ask' %}"><i class="bi bi-journal-text"></i> Ask ProcureHub</a></li>
+      </ul>
+      <ul class="navbar-nav align-items-lg-center">
+        {% if user.role == "BUYER" %}
+          <li class="nav-item"><a class="nav-link" href="{% nav_url 'catalog:cart' %}" title="Cart"><i class="bi bi-cart3"></i> Cart</a></li>
+        {% endif %}
+        <li class="nav-item"><span class="navbar-text small me-3">{{ user.name }} · {{ user.get_role_display }}{% if current_org %} · {{ current_org.legal_name }}{% endif %}</span></li>
+        <li class="nav-item">
+          <form method="post" action="{% nav_url 'accounts:logout' %}" class="d-inline">{% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-light">Sign out</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+    {% else %}
+    <div class="ms-auto">
+      <a class="btn btn-sm btn-outline-light me-2" href="{% nav_url 'accounts:login' %}">Sign in</a>
+      <a class="btn btn-sm btn-light" href="{% nav_url 'accounts:register' %}">Register company</a>
+    </div>
     {% endif %}
   </div>
 </nav>

@@ -1,8 +1,9 @@
+"""App config. Owner: M3."""
 from django.apps import AppConfig
 
 
 class ProcurementConfig(AppConfig):
-    """STAND-IN (owner M3)."""
-
+    default_auto_field = "django.db.models.BigAutoField"
     name = "apps.procurement"
     label = "procurement"
+    verbose_name = "Procurement"

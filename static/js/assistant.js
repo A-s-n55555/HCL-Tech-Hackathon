@@ -1,6 +1,15 @@
 // AI-A page (owner M2). Sends the need to POST /api/ai/assistant/ and renders the JSON.
 // Every value from the server goes in with textContent, so model text can never become HTML.
 (function () {
+  // M1's phApi throws PhApiError on non-2xx; this keeps the {ok, status, data} shape used below.
+  async function post(url, body) {
+    try {
+      return { ok: true, status: 200, data: await window.phApi.post(url, body) };
+    } catch (e) {
+      if (!(e instanceof window.PhApiError)) throw e;
+      return { ok: false, status: e.status, data: { error: { code: e.code, message: e.message, fields: e.fields } } };
+    }
+  }
   const $ = (id) => document.getElementById(id);
   const form = $("assistant-form");
   if (!form) return;
@@ -97,7 +106,7 @@
     show(err, false);
     if (!text.trim()) { err.textContent = "Describe what you need."; show(err, true); return; }
     busy(true);
-    const res = await window.api.post("/api/ai/assistant/", {
+    const res = await post("/api/ai/assistant/", {
       message: text, costCenterId: $("cost-center").value || null, newConversation,
     });
     busy(false);
@@ -119,7 +128,7 @@
   $("add-to-cart").addEventListener("click", async () => {
     if (!last) return;
     for (const r of last.recommendations) {
-      const res = await window.api.post("/api/catalog/cart/items/", { sku: r.sku, quantity: r.quantity });
+      const res = await post("/api/catalog/cart/items/", { sku: r.sku, quantity: r.quantity });
       if (!res.ok) { $("form-error").textContent = "Could not add " + r.sku + " to the cart."; show($("form-error"), true); return; }
     }
     window.location.href = "/catalogue/cart/";
@@ -127,7 +136,7 @@
 
   const toReq = $("add-to-requisition");
   if (toReq) toReq.addEventListener("click", async () => {
-    const res = await window.api.post("/api/ai/assistant/add-to-requisition/", { interactionId: last && last.interactionId });
+    const res = await post("/api/ai/assistant/add-to-requisition/", { interactionId: last && last.interactionId });
     if (res.ok) { window.location.href = res.data.url; return; }
     $("form-error").textContent = (res.data && res.data.error && res.data.error.message) || "Could not create the requisition.";
     show($("form-error"), true);

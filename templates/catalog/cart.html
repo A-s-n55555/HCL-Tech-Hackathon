@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load inr %}
+{% load inr nav %}
 {% block title %}Cart{% endblock %}
 {% block content %}
 <h1 class="h4 mb-3">Cart</h1>
@@ -29,7 +29,12 @@
     <tr class="fs-5"><th>Total</th><td class="text-end price" id="cart-total">{{ summary.total|inr }}</td></tr>
     <tr class="text-success"><th>You save vs list price</th><td class="text-end price" id="cart-savings">{{ summary.savings|inr }}</td></tr>
   </table>
-  <a class="btn btn-primary w-100" href="{% url 'procurement:create' %}">Create requisition</a>
+  {% nav_url 'procurement:create' as requisition_url %}
+  {% if requisition_url != "#" %}
+  <a class="btn btn-primary w-100" href="{{ requisition_url }}">Create requisition</a>
+  {% else %}
+  <button class="btn btn-primary w-100" type="button" disabled>Create requisition (available soon)</button>
+  {% endif %}
 </div></div>
 {% else %}
 <p>Your cart is empty. <a href="{% url 'catalog:list' %}">Browse the catalogue</a> or <a href="{% url 'assistant:page' %}">ask the buying assistant</a>.</p>
