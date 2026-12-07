@@ -44,30 +44,53 @@ def mask_pii(text: str) -> str:
     return mask_text(text or "")
 
 
-def log_interaction(user, module, question, response, *, sources, confidence, latency_ms, status):
-    """Store the AI request (masked) via ai_core; returns the interaction id or None."""
+def log_interaction(user, module, question, response, *, sources, confidence, latency_ms, status, model_name=""):
+    """Store the AI request (masked) via ai_core; returns the interaction id or None.
+
+    `status` must be one of AiInteraction.Status (OK, FALLBACK, ERROR). The insert runs in a savepoint,
+    so a logging failure can never poison the request transaction (ATOMIC_REQUESTS) on PostgreSQL.
+    """
     try:
         from apps.ai_core.logging import log_interaction as _log  # type: ignore
     except ImportError:
         return None
+    from django.db import transaction
+
     try:
-        interaction = _log(
-            user, module, question, response,
-            sources=sources, confidence=confidence, latency_ms=latency_ms, status=status,
-        )
+        with transaction.atomic():
+            interaction = _log(
+                user, module, question, response, sources=sources, confidence=confidence,
+                latency_ms=latency_ms, status=status, model_name=model_name or "",
+            )
         return getattr(interaction, "pk", None)
     except Exception:  # noqa: BLE001 - logging must never break the answer
         log.exception("log_interaction failed")
         return None
 
 
+def _provider():
+    try:
+        from apps.ai_core.llm import get_provider  # type: ignore
+
+        return get_provider()
+    except Exception:  # noqa: BLE001 - gateway missing or misconfigured
+        return None
+
+
 def chat_model_name():
     from django.conf import settings
 
+    provider = _provider()
+    if provider is not None:
+        return provider.chat_model
     return "fake" if settings.AI["PROVIDER"] == "fake" else settings.AI["CHAT_MODEL"]
 
 
 def embed_model_name():
+    """Recorded on every chunk; retrieval uses vectors only when it matches the current model."""
     from django.conf import settings
 
-    return "fake-hash-768" if settings.AI["PROVIDER"] == "fake" else settings.AI["EMBED_MODEL"]
+    provider = _provider()
+    if provider is not None and getattr(provider, "embed_model", None):
+        return provider.embed_model
+    return "fake-hashing-768" if settings.AI["PROVIDER"] == "fake" else settings.AI["EMBED_MODEL"]

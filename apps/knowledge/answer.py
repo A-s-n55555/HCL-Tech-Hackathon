@@ -171,10 +171,18 @@ def ask_question(user, question: str, *, history=(), filters: dict | None = None
         response = _safe_error(started)
 
     response["meta"]["latencyMs"] = _ms(started)
-    status = "FALLBACK" if response["meta"]["fallback"] else ("NOT_FOUND" if not response["sources"] else "OK")
     response["interactionId"] = gateway.log_interaction(
         user, MODULE, gateway.mask_pii(question), response,
         sources=response["sources"], confidence=response["confidence"],
-        latency_ms=response["meta"]["latencyMs"], status=status,
+        latency_ms=response["meta"]["latencyMs"], status=interaction_status(response),
+        model_name=response["meta"].get("model") or "",
     )
     return response
+
+
+def interaction_status(response) -> str:
+    """AiInteraction.Status: ERROR (internal failure), FALLBACK (model down/invalid) or OK (answered or honest not-found)."""
+    meta = response["meta"]
+    if meta.get("reason") == "INTERNAL_ERROR":
+        return "ERROR"
+    return "FALLBACK" if meta["fallback"] else "OK"

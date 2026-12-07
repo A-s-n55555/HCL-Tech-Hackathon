@@ -161,6 +161,47 @@ def test_never_raises(kb, monkeypatch):
     assert response["meta"]["reason"] == "INTERNAL_ERROR"
 
 
+# ---------------------------------------------------------------- integration with M2's ai_core
+
+def test_fake_provider_end_to_end_through_ai_core(kb):
+    """No patching: LLM_PROVIDER=fake goes through ai_core.chat_json and the registered 'Answer' handler."""
+    from apps.ai_core.models import AiInteraction
+
+    response = ask_question(kb.user["rohan"], "Who needs to approve an order of INR 15 lakh?")
+    validate(response, KB_RESPONSE_SCHEMA)
+    assert response["meta"]["fallback"] is False and response["meta"]["model"] == "fake"
+    assert "Finance controller" in response["answer"]  # quoted verbatim from the cited chunk
+    assert response["sources"][0]["section"] == "Approval matrix" and response["sources"][0]["version"] == "2026.2"
+    row = AiInteraction.objects.get(pk=response["interactionId"])
+    assert (row.module, row.status, row.model_name, row.organization) == ("AI_B", "OK", "fake", kb.org["MI-00418"])
+    assert row.confidence == response["confidence"]
+
+
+def test_interaction_status_values_fit_ai_core(kb, fake_chat):
+    """Every AI-B outcome logs a status AiInteraction accepts (OK / FALLBACK / ERROR)."""
+    from apps.ai_core.models import AiInteraction
+
+    allowed = set(AiInteraction.Status.values)
+    fake_chat()
+    not_found = ask_question(kb.user["rohan"], "Can we pay by letter of credit?")
+    fake_chat(raises=gateway.LLMUnavailable("LLM_TIMEOUT"))
+    fallback = ask_question(kb.user["rohan"], "Who needs to approve an order of INR 15 lakh?")
+    statuses = {AiInteraction.objects.get(pk=r["interactionId"]).status for r in (not_found, fallback)}
+    assert statuses == {"OK", "FALLBACK"} and statuses <= allowed
+    assert max(len(s) for s in allowed) <= AiInteraction._meta.get_field("status").max_length
+
+
+def test_logging_failure_never_breaks_the_answer(kb, fake_chat, monkeypatch):
+    def broken_log(*args, **kwargs):
+        raise RuntimeError("db hiccup")
+
+    monkeypatch.setattr("apps.ai_core.logging.log_interaction", broken_log)
+    fake_chat()
+    response = ask_question(kb.user["rohan"], "Can we pay by letter of credit?")
+    assert response["interactionId"] is None and response["followUpRequired"] is True
+    assert AuditLog.objects.count() >= 0  # the transaction is still usable after the failed insert
+
+
 # ---------------------------------------------------------------- HTTP API
 
 def post(client, url, body):

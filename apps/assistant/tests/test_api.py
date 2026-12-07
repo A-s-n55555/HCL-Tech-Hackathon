@@ -18,10 +18,11 @@ def test_page_for_buyers_only(client, demo):
     assert client.get("/assistant/").status_code == 403
 
 
-def test_page_renders_with_examples_and_no_requisition_button(buyer_client):
+def test_page_renders_with_examples_and_requisition_button(buyer_client):
+    # M3's I-31 (procurement.services.prefill_requisition_from_lines) is merged, so the button is shown.
     page = buyer_client.get("/assistant/")
     assert page.status_code == 200 and b"20-seat delivery center" in page.content
-    assert b"CC-PUN-IT" in page.content and b"add-to-requisition" not in page.content
+    assert b"CC-PUN-IT" in page.content and b"add-to-requisition" in page.content
 
 
 def test_ask_requires_login_and_buyer(client, demo):
@@ -61,10 +62,22 @@ def test_session_follow_up_and_new_conversation(buyer_client):
     assert fresh["clarifyingQuestion"].startswith("What would you like to buy")
 
 
-def test_add_to_requisition_hidden_until_m3_provides_i31(buyer_client):
+def test_add_to_requisition_with_real_i31(buyer_client, demo):
+    """Integration with M3: a DRAFT requisition priced again from the contract (client prices never trusted)."""
+    from decimal import Decimal
+
+    from apps.procurement.models import Requisition
+
+    assert post(buyer_client, URL + "add-to-requisition/", {}).status_code == 409  # nothing recommended yet
     post(buyer_client, URL, {"message": "20 laptops"})
     response = post(buyer_client, URL + "add-to-requisition/", {})
-    assert response.status_code == 409 and response.json()["error"]["code"] == "INVALID_STATE"
+    assert response.status_code == 200
+    data = response.json()
+    req = Requisition.objects.get(pk=data["requisitionId"])
+    assert data["reqNo"] == req.req_no == "REQ-2026-0457" and data["url"] == f"/requisitions/{req.pk}/"
+    assert req.status == "DRAFT" and req.source == "AI_A" and req.requester.email == "rohan.mehta@meridian-ind.example"
+    line = req.lines.get()
+    assert line.item.sku == "VL-14" and line.quantity == 20 and line.unit_price == Decimal("52700.00")
 
 
 @pytest.fixture

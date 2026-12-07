@@ -8,6 +8,7 @@ KB_RESPONSE_SCHEMA   - the final /api/ai/knowledge/ask/ response; ask_question()
 
 def ANSWER_SCHEMA(k: int) -> dict:  # noqa: N802 - name fixed by the design document
     return {
+        "title": "Answer",  # FakeProvider handler key (apps/knowledge/fake.py)
         "type": "object",
         "additionalProperties": False,
         "required": ["answer", "citedChunks", "answerFound"],
