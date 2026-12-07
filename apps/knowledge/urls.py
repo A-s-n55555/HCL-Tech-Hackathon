@@ -1,6 +1,11 @@
-"""Page URLs for knowledge. Owner: M1. Agreed URL names: design document section 7.2."""
-from django.urls import path  # noqa: F401
+"""Page URLs for knowledge (AI-B). Owner: M1."""
+from django.urls import path
+
+from . import views
 
 app_name = "knowledge"
 
-urlpatterns = []
+urlpatterns = [
+    path("", views.ask_page, name="ask"),
+    path("documents/", views.document_list, name="documents"),
+]

@@ -6,6 +6,7 @@ Business numbers live in the PROCUREHUB dict and AI settings in the AI dict, so 
 read settings.PROCUREHUB["GST_RATE"] instead of hard-coding values.
 """
 import sys
+import warnings
 from pathlib import Path
 
 import environ
@@ -134,6 +135,9 @@ STORAGES = {
         )
     },
 }
+# staticfiles/ only exists after collectstatic (image build); its absence is fine in development.
+warnings.filterwarnings("ignore", message="No directory at")
+
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
