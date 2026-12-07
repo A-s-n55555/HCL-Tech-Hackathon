@@ -1,0 +1,83 @@
+# Production stack for one DigitalOcean Droplet. Owner: M1.
+#   docker compose -f compose.production.yaml up -d --build
+name: procurehub-prod
+services:
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env, e.g. 203-0-113-10.sslip.io or :80}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+  web:
+    build: .
+    image: procurehub-web:prod
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-procurehub}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-procurehub}
+      DJANGO_DEBUG: "0"
+      DJANGO_MIGRATE_ON_START: "1"
+      OLLAMA_BASE_URL: http://ollama:11434
+    expose:
+      - "8000"
+    volumes:
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-procurehub}
+      POSTGRES_USER: ${POSTGRES_USER:-procurehub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  ollama:
+    image: ollama/ollama:0.40.21
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: 24h
+      OLLAMA_NUM_PARALLEL: "1"
+    volumes:
+      - ollama_models:/root/.ollama
+    deploy:
+      resources:
+        limits:
+          memory: ${OLLAMA_MEM_LIMIT:-10g}
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  ollama-pull:
+    image: ollama/ollama:0.40.21
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull ${OLLAMA_CHAT_MODEL:-qwen2.5-coder:3b} && ollama pull ${OLLAMA_EMBED_MODEL:-nomic-embed-text}"]
+    restart: "no"
+    depends_on:
+      ollama:
+        condition: service_healthy
+volumes:
+  pgdata:
+  ollama_models:
+  media:
+  caddy_data:
+  caddy_config:

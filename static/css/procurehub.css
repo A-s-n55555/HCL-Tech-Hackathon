@@ -1,0 +1,16 @@
+/* ProcureHub shared styles. Owner: M1. Brand is fictional; no real logos. */
+:root {
+  --ph-primary: #1f4e79;
+  --ph-accent: #2e86c1;
+}
+.ph-navbar { background: var(--ph-primary); }
+.ph-card { border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.ph-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ph-source { border-left: 3px solid var(--ph-accent); padding-left: .75rem; }
+.ph-answer { white-space: pre-line; }
+.ph-chat { max-height: 60vh; overflow-y: auto; }
+.ph-chat .ph-q { background: #e8f1fa; border-radius: .5rem; padding: .5rem .75rem; margin-left: 15%; }
+.ph-chat .ph-a { background: #fff; border-radius: .5rem; padding: .75rem; margin-right: 10%; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.badge-conf-HIGH { background: #198754; }
+.badge-conf-MEDIUM { background: #fd7e14; }
+.badge-conf-LOW { background: #6c757d; }

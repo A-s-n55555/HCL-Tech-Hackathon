@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Register your company{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Register your company</h1>
+<p class="text-secondary">Your company stays <strong>Pending verification</strong> until a simulated GSTIN check passes. The first user becomes the company Admin.</p>
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>
+{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card ph-card"><div class="card-body">
+        <h2 class="h5">Company</h2>
+        {% include "accounts/_field.html" with field=form.legal_name %}
+        <div class="row">
+          <div class="col-md-6">{% include "accounts/_field.html" with field=form.company_type %}</div>
+          <div class="col-md-6">{% include "accounts/_field.html" with field=form.payment_terms_days %}</div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">{% include "accounts/_field.html" with field=form.gstin %}</div>
+          <div class="col-md-6">{% include "accounts/_field.html" with field=form.pan %}</div>
+        </div>
+        <div class="row">
+          <div class="col-md-8">{% include "accounts/_field.html" with field=form.state %}</div>
+          <div class="col-md-4">{% include "accounts/_field.html" with field=form.pin_code %}</div>
+        </div>
+        {% include "accounts/_field.html" with field=form.address %}
+      </div></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card ph-card"><div class="card-body">
+        <h2 class="h5">First user (Admin)</h2>
+        {% include "accounts/_field.html" with field=form.name %}
+        {% include "accounts/_field.html" with field=form.email %}
+        {% include "accounts/_field.html" with field=form.mobile %}
+        {% include "accounts/_field.html" with field=form.password1 %}
+        {% include "accounts/_field.html" with field=form.password2 %}
+        <div class="form-text mb-3">At least 8 characters with upper-case, lower-case, a digit and a symbol.</div>
+        <button type="submit" class="btn btn-primary w-100">Register company</button>
+      </div></div>
+    </div>
+  </div>
+</form>
+{% endblock %}

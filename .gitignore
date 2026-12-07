@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+# Django
+db.sqlite3
+staticfiles/
+media/
+*.log
+# Secrets (only the template is committed)
+.env
+.env.*
+!.env.example
+# AI artefacts (models live in the ollama_models Docker volume, never in Git)
+*.gguf
+*.safetensors
+.ollama/
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

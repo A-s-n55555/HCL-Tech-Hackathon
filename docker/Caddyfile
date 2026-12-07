@@ -1,0 +1,6 @@
+# Reverse proxy with automatic HTTPS. Owner: M1.
+# SITE_ADDRESS examples: 203-0-113-10.sslip.io (HTTPS)   or   :80 (plain HTTP fallback)
+{$SITE_ADDRESS} {
+	encode gzip
+	reverse_proxy web:8000
+}
