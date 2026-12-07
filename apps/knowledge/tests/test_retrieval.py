@@ -69,6 +69,19 @@ def test_follow_up_query_expansion():
     long_q = "What happens to an invoice when the unit price is higher than the purchase order price?"
     assert build_query(long_q, history) == long_q
     assert build_query("and above 25 lakh?", []) == "and above 25 lakh?"
+    assert build_query("What are our payment terms?", ["Can we pay by letter of credit?"]) == "What are our payment terms?"
+
+
+def test_previous_question_does_not_dilute_a_new_one(kb):
+    """Regression: a new standalone question after an unanswered one is answered on its own."""
+    result = retrieve(kb.user["rohan"], "What are our payment terms?", history=["Can we pay by letter of credit?"])
+    assert result.query == "What are our payment terms?"
+    assert result.chunks[0].chunk.document.doc_key == "trade-terms-meridian"
+
+
+def test_follow_up_without_cue_uses_history_when_needed(kb):
+    result = retrieve(kb.user["rohan"], "Who signs above 25 lakh?", history=["Who needs to approve an order of INR 15 lakh?"])
+    assert result.chunks and result.chunks[0].chunk.section == "Approval matrix"
 
 
 def test_stemmer():

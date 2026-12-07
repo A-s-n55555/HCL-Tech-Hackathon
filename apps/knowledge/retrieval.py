@@ -98,10 +98,14 @@ def visible_documents(user, *, as_of=None, filters: dict | None = None) -> list[
     return list(latest.values())
 
 
-def build_query(question: str, history=()) -> str:
-    """Short follow-ups ('and above 25 lakh?') are expanded with the previous question (PH-I7)."""
+def is_follow_up(question: str) -> bool:
+    return bool(FOLLOW_UP_RE.match(question)) or len(question.split()) <= 3
+
+
+def build_query(question: str, history=(), *, force: bool = False) -> str:
+    """Follow-ups ('and above 25 lakh?') are expanded with the previous question (PH-I7)."""
     history = [h for h in (history or []) if h]
-    if history and (len(question.split()) <= 8 or FOLLOW_UP_RE.match(question)):
+    if history and (force or is_follow_up(question)):
         return f"{history[-1]} {question}"
     return question
 
@@ -137,8 +141,18 @@ def _bm25_top_k(query, chunks, k):
 
 def retrieve(user, question: str, *, as_of=None, k: int | None = None, filters: dict | None = None,
              history=()) -> RetrievalResult:
+    """Retrieve for the question; a standalone question that finds nothing is retried with the previous one."""
+    result = _retrieve(user, build_query(question, history), as_of=as_of, k=k, filters=filters)
+    expanded = build_query(question, history, force=True)
+    if expanded != result.query and result.best_score < min_threshold(result.mode):
+        retry = _retrieve(user, expanded, as_of=as_of, k=k, filters=filters)
+        if retry.best_score >= min_threshold(retry.mode):
+            return retry
+    return result
+
+
+def _retrieve(user, query: str, *, as_of=None, k=None, filters=None) -> RetrievalResult:
     k = k or settings.AI["RAG_TOP_K"]
-    query = build_query(question, history)
     docs = visible_documents(user, as_of=as_of, filters=filters)
     result = RetrievalResult(query=query, documents_considered=len(docs))
     if not docs:
