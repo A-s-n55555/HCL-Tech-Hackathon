@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  <span class="ph-avatar ph-avatar-lg" aria-hidden="true">{{ profile.initials }}</span>
+  <div>
+    <h1 class="h3 mb-1">{{ profile.name }}</h1>
+    <div class="text-secondary">{{ profile.display_designation }}{% if org %} · {{ org.legal_name }}{% endif %}</div>
+    <div class="mt-1">
+      <span class="badge text-bg-primary">{{ profile.get_role_display }}</span>
+      {% if profile.approver_type %}<span class="badge text-bg-info">{{ profile.get_approver_type_display }}</span>{% endif %}
+      {% if profile.is_active %}<span class="badge text-bg-success">Active</span>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card ph-card h-100"><div class="card-body">
+      <h2 class="h5">Personal details</h2>
+      <dl class="row mb-0 small">
+        <dt class="col-5">Name</dt><dd class="col-7">{{ profile.name }}</dd>
+        <dt class="col-5">Designation</dt><dd class="col-7">{{ profile.designation|default:"-" }}</dd>
+        <dt class="col-5">Role</dt><dd class="col-7">{{ profile.get_role_display }}</dd>
+        {% if profile.approver_type %}<dt class="col-5">Approver type</dt><dd class="col-7">{{ profile.get_approver_type_display }}</dd>{% endif %}
+        <dt class="col-5">Email</dt><dd class="col-7 text-break">{{ profile.email }}</dd>
+        <dt class="col-5">Mobile</dt><dd class="col-7">{{ profile.mobile|default:"-" }}</dd>
+        <dt class="col-5">Member since</dt><dd class="col-7">{{ profile.date_joined|date:"j M Y" }}</dd>
+        <dt class="col-5">Last sign-in</dt><dd class="col-7">{{ profile.last_login|date:"j M Y, H:i"|default:"-" }}</dd>
+      </dl>
+      {% if role_summary %}<p class="small text-secondary mt-3 mb-0"><i class="bi bi-info-circle"></i> {{ role_summary }}</p>{% endif %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card ph-card h-100"><div class="card-body">
+      <h2 class="h5">Company</h2>
+      {% if org %}
+      <dl class="row mb-0 small">
+        <dt class="col-5">Legal name</dt><dd class="col-7">{{ org.legal_name }}</dd>
+        <dt class="col-5">Org ID</dt><dd class="col-7">{{ org.org_code }}</dd>
+        <dt class="col-5">Status</dt><dd class="col-7"><span class="badge {% if org.status == 'ACTIVE' %}text-bg-success{% elif org.status == 'PENDING' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ org.get_status_display }}</span></dd>
+        <dt class="col-5">GSTIN</dt><dd class="col-7">{{ org.gstin }}</dd>
+        <dt class="col-5">State</dt><dd class="col-7">{{ org.state }}</dd>
+        <dt class="col-5">Payment terms</dt><dd class="col-7">Net {{ org.payment_terms_days }}</dd>
+      </dl>
+      {% else %}<p class="text-secondary small mb-0">Platform account, not linked to a company.</p>{% endif %}
+    </div></div>
+  </div>
+
+  {% if cost_center or headed %}
+  <div class="col-lg-6">
+    <div class="card ph-card h-100"><div class="card-body">
+      <h2 class="h5">Cost centers</h2>
+      <table class="table table-sm mb-0 align-middle">
+        <thead><tr><th>Code</th><th></th><th class="text-end">Budget</th><th class="text-end">Spent</th><th class="text-end">Remaining</th></tr></thead>
+        <tbody>
+        {% if cost_center %}
+          <tr><td title="{{ cost_center.name }}">{{ cost_center.code }}</td><td><span class="badge text-bg-light border">Default</span></td>
+            <td class="text-end ph-amount">{{ cost_center.annual_budget|inr }}</td><td class="text-end ph-amount">{{ cost_center.spent|inr }}</td><td class="text-end ph-amount">{{ cost_center.remaining|inr }}</td></tr>
+        {% endif %}
+        {% for cc in headed %}
+          <tr><td title="{{ cc.name }}">{{ cc.code }}</td><td><span class="badge text-bg-light border">Head</span></td>
+            <td class="text-end ph-amount">{{ cc.annual_budget|inr }}</td><td class="text-end ph-amount">{{ cc.spent|inr }}</td><td class="text-end ph-amount">{{ cc.remaining|inr }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+  {% endif %}
+
+  {% if profile.approver_type %}
+  <div class="col-lg-6">
+    <div class="card ph-card h-100"><div class="card-body">
+      <h2 class="h5">Approval authority</h2>
+      {% if authority %}
+      <table class="table table-sm mb-0 align-middle">
+        <thead><tr><th>Requisition value (INR, excl. GST)</th><th>Your step</th></tr></thead>
+        <tbody>
+        {% for band in authority %}
+          <tr>
+            <td>{% if band.off_contract %}Any off-contract purchase{% else %}{% if band.over is None %}Up to{% elif band.inclusive_from %}From {{ band.over|inr }}{% if band.max_value is not None %} up to{% endif %}{% else %}Over {{ band.over|inr }}{% if band.max_value is not None %} up to{% endif %}{% endif %}{% if band.max_value is not None %} {{ band.max_value|inr }}{% endif %}{% endif %}
+              <div class="small text-secondary">{{ band.chain|join:" → " }}</div></td>
+            <td>{{ band.step }} of {{ band.steps }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p class="small text-secondary mt-2 mb-0">From approval matrix version {{ authority.0.version }}.</p>
+      {% else %}<p class="text-secondary small mb-0">No approval rule currently routes requisitions to your approver type.</p>{% endif %}
+    </div></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

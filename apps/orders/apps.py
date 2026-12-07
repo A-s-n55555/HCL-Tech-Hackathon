@@ -7,3 +7,6 @@ class OrdersConfig(AppConfig):
     name = "apps.orders"
     label = "orders"
     verbose_name = "Orders"
+
+    def ready(self):
+        from . import receivers  # noqa: F401  (connects requisition_approved -> issue_po, I-32)

@@ -1,0 +1,9 @@
+{% comment %}Server-rendered sources list (used by other pages; ask.js renders the same markup client-side).{% endcomment %}
+{% if sources %}
+<div class="mt-2 small">
+  <div class="text-secondary mb-1">Sources</div>
+  {% for s in sources %}
+    <div class="ph-source mb-1"><strong>{{ s.document }}</strong> · {{ s.section }} · v{{ s.version }}{% if s.score is not None %} <span class="text-secondary">(score {{ s.score }})</span>{% endif %}</div>
+  {% endfor %}
+</div>
+{% endif %}

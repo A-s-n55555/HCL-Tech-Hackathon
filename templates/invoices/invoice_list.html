@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load m3_tags %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-3"><h1 class="h4 mb-0 me-auto">Invoices</h1>
+<a class="btn btn-outline-primary btn-sm" href="{% url 'invoices:create' %}">Record supplier invoice</a></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="card p-3 tile"><div class="small text-muted">Open</div><div class="value">INR {{ tiles.open|inr }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card p-3 tile"><div class="small text-muted">Ready to pay</div><div class="value text-success">INR {{ tiles.ready|inr }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card p-3 tile"><div class="small text-muted">On hold</div><div class="value text-danger">INR {{ tiles.hold|inr }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card p-3 tile"><div class="small text-muted">Next due</div><div class="value">{{ tiles.next_due|date:"j M Y"|default:"-" }}</div></div></div>
+</div>
+<div class="mb-2 small">{% for c, n in statuses %}<a class="me-2 {% if c == status %}fw-bold{% endif %}" href="?status={{ c }}">{{ n }}</a>{% endfor %}<a href="?status=open">Open</a> &middot; <a href="?">All</a></div>
+<div class="card"><table class="table table-hover mb-0">
+<thead><tr><th>Invoice</th><th>PO</th><th>Invoice date</th><th>Due</th><th class="num">Total</th><th>Status</th><th>Reason</th></tr></thead>
+{% for i in invoices %}<tr><td><a href="{% url 'invoices:detail' i.pk %}">{{ i.invoice_no }}</a></td><td>{{ i.po.po_no }}</td><td>{{ i.invoice_date|date:"j M" }}</td><td>{{ i.due_date|date:"j M Y" }}</td>
+<td class="num">{{ i.total|inr }}</td><td><span class="badge text-bg-{{ i.status|status_badge }}">{{ i.get_status_display }}</span></td><td class="small text-danger">{{ i.hold_reason }}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No invoices.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

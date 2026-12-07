@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load inr nav %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Cart</h1>
+<div id="cart-error" class="alert alert-danger d-none" role="alert"></div>
+{% if summary.lines %}
+<div class="table-responsive">
+<table class="table align-middle bg-white" id="cart-table">
+  <thead><tr><th>Item</th><th style="width: 9rem">Quantity</th><th class="text-end">Unit price</th><th class="text-end">Line total</th><th>Delivery</th><th></th></tr></thead>
+  <tbody>
+  {% for line in summary.lines %}
+    <tr data-sku="{{ line.item.sku }}">
+      <td><a href="{% url 'catalog:detail' line.item.sku %}">{{ line.item.name }}</a><div class="small text-secondary">{{ line.item.sku }}</div></td>
+      <td><input class="form-control form-control-sm js-qty" type="number" min="0" max="10000" value="{{ line.quantity }}" aria-label="Quantity for {{ line.item.sku }}"></td>
+      <td class="text-end price js-unit">{{ line.unit_price|inr }}</td>
+      <td class="text-end price js-line">{{ line.line_total|inr }}</td>
+      <td class="small js-delivery">{% if line.qty_later %}<span class="badge text-bg-warning">Split</span> {{ line.qty_now }} now, {{ line.qty_later }} on {{ line.later_date|date:"j M" }}{% else %}All now{% endif %}</td>
+      <td><button class="btn btn-sm btn-outline-danger js-remove" type="button" aria-label="Remove {{ line.item.sku }}"><i class="bi bi-trash"></i></button></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="row justify-content-end"><div class="col-md-5">
+  <table class="table table-sm">
+    <tr><th>Subtotal (excl. GST)</th><td class="text-end price" id="cart-subtotal">{{ summary.subtotal|inr }}</td></tr>
+    <tr><th>GST 18%</th><td class="text-end price" id="cart-gst">{{ summary.gst|inr }}</td></tr>
+    <tr class="fs-5"><th>Total</th><td class="text-end price" id="cart-total">{{ summary.total|inr }}</td></tr>
+    <tr class="text-success"><th>You save vs list price</th><td class="text-end price" id="cart-savings">{{ summary.savings|inr }}</td></tr>
+  </table>
+  {% nav_url 'procurement:create' as requisition_url %}
+  {% if requisition_url != "#" %}
+  <a class="btn btn-primary w-100" href="{{ requisition_url }}">Create requisition</a>
+  {% else %}
+  <button class="btn btn-primary w-100" type="button" disabled>Create requisition (available soon)</button>
+  {% endif %}
+</div></div>
+{% else %}
+<p>Your cart is empty. <a href="{% url 'catalog:list' %}">Browse the catalogue</a> or <a href="{% url 'assistant:page' %}">ask the buying assistant</a>.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/cart.js' %}"></script>{% endblock %}

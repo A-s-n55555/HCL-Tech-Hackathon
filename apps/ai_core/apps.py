@@ -1,9 +1,7 @@
-"""App config. Owner: M2."""
 from django.apps import AppConfig
 
 
 class AiCoreConfig(AppConfig):
-    default_auto_field = "django.db.models.BigAutoField"
     name = "apps.ai_core"
     label = "ai_core"
-    verbose_name = "AI core"
+    verbose_name = "AI gateway"

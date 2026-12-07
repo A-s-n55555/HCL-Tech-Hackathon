@@ -1,6 +1,11 @@
-"""Page URLs for catalog. Owner: M2. Agreed URL names: design document section 7.2."""
-from django.urls import path  # noqa: F401
+from django.urls import path
+
+from . import views
 
 app_name = "catalog"
-
-urlpatterns = []
+urlpatterns = [
+    path("", views.item_list, name="list"),
+    path("item/<str:sku>/", views.item_detail, name="detail"),
+    path("cart/", views.cart_page, name="cart"),
+    path("cart/add/", views.cart_add, name="cart_add"),
+]

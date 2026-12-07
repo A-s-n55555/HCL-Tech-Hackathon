@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load m3_tags %}
+{% block title %}New requisition{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">New requisition from cart</h1>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <form method="post" class="card p-4" novalidate>{% csrf_token %}
+      {% include "accounts/_field.html" with field=form.cost_center %}
+      {% include "accounts/_field.html" with field=form.delivery_location %}
+      {% include "accounts/_field.html" with field=form.required_by %}
+      {% include "accounts/_field.html" with field=form.justification %}
+      <button class="btn btn-primary">Create draft requisition</button>
+    </form>
+    <div class="card mt-3"><table class="table table-sm mb-0">
+      <tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Line total</th></tr>
+      {% for l in cart.lines %}<tr><td>{{ l.item.name }}</td><td class="num">{{ l.quantity }}</td><td class="num">{{ l.unit_price|inr }}</td><td class="num">{{ l.line_total|inr }}</td></tr>{% endfor %}
+      <tr class="fw-semibold"><td colspan="3">Subtotal (GST {{ cart.gst|inr }}, total {{ cart.total|inr }})</td><td class="num">{{ cart.subtotal|inr }}</td></tr>
+    </table></div>
+  </div>
+  <div class="col-lg-5">
+    {% if preview %}{% include "procurement/_budget_route.html" with cc=preview.cc check=preview.check route=preview.route people=preview.people amount=cart.subtotal %}{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -15,12 +15,12 @@ class OrganizationAdmin(admin.ModelAdmin):
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     ordering = ("email",)
-    list_display = ("email", "name", "organization", "role", "approver_type", "is_active")
+    list_display = ("email", "name", "designation", "organization", "role", "approver_type", "is_active")
     list_filter = ("organization", "role", "approver_type", "is_active")
     search_fields = ("email", "name")
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Profile", {"fields": ("name", "mobile", "organization", "cost_center", "role", "approver_type")}),
+        ("Profile", {"fields": ("name", "designation", "mobile", "organization", "cost_center", "role", "approver_type")}),
         ("Permissions", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
         ("Dates", {"fields": ("last_login", "date_joined")}),
     )

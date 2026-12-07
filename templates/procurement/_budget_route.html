@@ -1,0 +1,19 @@
+{% load m3_tags %}
+<div class="card p-3 mb-3">
+  <h2 class="h6">Budget check <span class="small text-muted">(excluding GST)</span></h2>
+  <dl class="row small mb-1">
+    <dt class="col-7 fw-normal">{{ cc.code }} remaining now</dt><dd class="col-5 num">INR {{ check.remaining_before|inr }}</dd>
+    <dt class="col-7 fw-normal">This requisition</dt><dd class="col-5 num">INR {{ amount|inr }}</dd>
+    <dt class="col-7">Remaining after</dt><dd class="col-5 num fw-semibold {% if not check.ok %}text-danger{% endif %}">INR {{ check.remaining_after|inr }}</dd>
+  </dl>
+  {% if check.ok %}<div class="alert alert-success py-1 px-2 small mb-0"><i class="bi bi-check-circle"></i> Within budget</div>
+  {% else %}<div class="alert alert-danger py-1 px-2 small mb-0"><i class="bi bi-x-circle"></i> INR {{ amount|inr }} exceeds the remaining budget of INR {{ check.remaining_before|inr }} for {{ cc.code }}.</div>{% endif %}
+</div>
+<div class="card p-3 mb-3">
+  <h2 class="h6">Approval route <span class="small text-muted">(matrix {{ route.rule_version }})</span></h2>
+  {% if route.auto_approve %}
+    <div class="small"><i class="bi bi-lightning-charge text-success"></i> Auto-approved: up to INR 50,000 with every item on contract. A PO is issued on submission.</div>
+  {% else %}
+    <ol class="small mb-0">{% for label, person in people %}<li>{{ label }}{% if person %} ({{ person.name }}){% else %} <span class="text-danger">(no approver set up)</span>{% endif %}</li>{% endfor %}</ol>
+  {% endif %}
+</div>

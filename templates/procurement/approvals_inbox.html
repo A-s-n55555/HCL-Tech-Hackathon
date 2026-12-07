@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load m3_tags %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Approvals inbox <span class="badge text-bg-primary">{{ rows|length }}</span></h1>
+{% for r in rows %}
+<div class="card p-3 mb-3">
+  <div class="row g-3 align-items-start">
+    <div class="col-md-5">
+      <a class="fw-semibold" href="{% url 'procurement:detail' r.req.pk %}">{{ r.req.req_no }}</a>
+      <span class="small text-muted">step {{ r.step.step_no }} of {{ r.of }}</span>
+      {% if r.step.sla == "OVERDUE" %}<span class="badge text-bg-danger">Overdue (48 h)</span>{% elif r.step.sla == "REMINDER" %}<span class="badge text-bg-warning">Reminder due (24 h)</span>{% endif %}
+      <div class="small">{{ r.req.requester.name }} &middot; {{ r.req.cost_center.code }}</div>
+      <div class="small text-muted">{{ r.req.justification|truncatechars:90 }}</div>
+      <div class="small text-muted">Waiting {{ r.step.waiting_hours|floatformat:0 }} h</div>
+    </div>
+    <div class="col-md-3">
+      <div class="fs-5 fw-semibold">INR {{ r.req.subtotal|inr }}</div>
+      <div class="small text-muted">excl. GST (total {{ r.req.total|inr }})</div>
+      {% if r.check.ok %}<span class="badge text-bg-success">Within budget</span>{% else %}<span class="badge text-bg-danger">Over budget</span>{% endif %}
+      <div class="small text-muted">{{ r.check.remaining_after|inr }} left after</div>
+    </div>
+    <div class="col-md-4">
+      <form method="post" action="{% url 'procurement:decide' r.step.pk %}">{% csrf_token %}
+        <textarea name="comment" class="form-control form-control-sm mb-2" rows="2" placeholder="Comment (required to reject or send back)"></textarea>
+        <div class="d-flex gap-1">
+          <button name="decision" value="APPROVE" class="btn btn-sm btn-success flex-fill">Approve</button>
+          <button name="decision" value="SEND_BACK" class="btn btn-sm btn-outline-warning flex-fill">Send back</button>
+          <button name="decision" value="REJECT" class="btn btn-sm btn-outline-danger flex-fill">Reject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% empty %}<div class="card p-4 text-center text-muted">Nothing is waiting for you.</div>{% endfor %}
+{% if decided %}
+<h2 class="h6 mt-4">Recently decided</h2>
+<div class="card"><table class="table table-sm small mb-0">
+{% for s in decided %}<tr><td><a href="{% url 'procurement:detail' s.requisition.pk %}">{{ s.requisition.req_no }}</a></td><td><span class="badge text-bg-{{ s.decision|status_badge }}">{{ s.get_decision_display }}</span></td><td>{{ s.decided_at|date:"j M H:i" }}</td><td>{{ s.comment }}</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

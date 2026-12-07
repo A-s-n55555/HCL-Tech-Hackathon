@@ -1,0 +1,10 @@
+{% load inr %}<table class="table table-sm mb-0">
+  <thead><tr><th>Quantity</th><th class="text-end">Your contract price (INR)</th>{% if show_saving %}<th class="text-end">Saving vs list</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for row in tier_rows %}
+    <tr><td>{{ row.tier.min_qty }}{% if row.tier.max_qty %}&ndash;{{ row.tier.max_qty }}{% else %}+{% endif %}</td>
+      <td class="text-end price">{{ row.tier.unit_price|inr }}</td>
+      {% if show_saving %}<td class="text-end price">{{ row.saving|inr }}</td>{% endif %}</tr>
+  {% endfor %}
+  </tbody>
+</table>

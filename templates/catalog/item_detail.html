@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load inr %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="{% url 'catalog:list' %}">Catalogue</a></li><li class="breadcrumb-item active">{{ item.sku }}</li></ol></nav>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h1 class="h4">{{ item.name }}</h1>
+    <p class="text-secondary">{{ item.sku }} &middot; {{ item.get_category_display }} &middot; {{ item.supplier.name }}</p>
+    <p>{{ item.key_specs }}</p>
+    {% if item.specifications %}
+    <table class="table table-sm bg-white"><tbody>
+      {% for key, value in item.specifications.items %}<tr><th class="w-25">{{ key }}</th><td>{{ value }}</td></tr>{% endfor %}
+    </tbody></table>
+    {% endif %}
+  </div>
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body">
+      <p class="mb-1">List price <span class="text-decoration-line-through price">INR {{ item.list_price|inr }}</span></p>
+      {% include "catalog/_price_tiers.html" with show_saving=True %}
+      <p class="mt-3 mb-2">{% include "catalog/_stock_badge.html" %} <span class="small text-secondary">{{ item.stock_qty }} in stock; ships in {{ item.lead_time_days }} days</span></p>
+      <form method="post" action="{% url 'catalog:cart_add' %}" class="input-group">{% csrf_token %}
+        <input type="hidden" name="sku" value="{{ item.sku }}">
+        <input class="form-control" type="number" name="quantity" value="1" min="1" max="10000" aria-label="Quantity">
+        <button class="btn btn-primary"><i class="bi bi-cart-plus"></i> Add to cart</button>
+      </form>
+      <p class="small text-secondary mt-2 mb-0">Prices exclude GST (18%). The price tier follows the quantity in your cart.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

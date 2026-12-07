@@ -138,6 +138,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     email = models.EmailField(unique=True)
     name = models.CharField(max_length=120)
+    designation = models.CharField(max_length=100, blank=True, help_text="Job title shown on the profile, e.g. Head of IT")
     mobile = models.CharField(max_length=15, blank=True)
     organization = models.ForeignKey(
         Organization, on_delete=models.PROTECT, null=True, blank=True, related_name="users"
@@ -187,6 +188,20 @@ class User(AbstractBaseUser, PermissionsMixin):
     def has_role(self, *roles):
         return self.role in roles
 
+    @property
+    def display_designation(self):
+        """Job title if set, else the approver type, else the role name."""
+        if self.designation:
+            return self.designation
+        if self.approver_type:
+            return self.get_approver_type_display()
+        return self.get_role_display() if self.role else ""
+
+    @property
+    def initials(self):
+        parts = [p for p in (self.name or self.email).split() if p]
+        return "".join(p[0] for p in parts[:2]).upper() or "?"
+
 
 class CostCenter(OrgScopedModel):
     organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="cost_centers")
@@ -209,6 +224,10 @@ class CostCenter(OrgScopedModel):
 
     def __str__(self):
         return f"{self.code} {self.name}"
+
+    @property
+    def remaining(self):
+        return self.annual_budget - self.spent
 
 
 class AuditLog(models.Model):

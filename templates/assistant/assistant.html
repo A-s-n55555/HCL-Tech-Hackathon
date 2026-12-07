@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Buying assistant{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0"><i class="bi bi-stars"></i> Buying assistant</h1>
+  <button type="button" class="btn btn-link btn-sm" id="new-request">Start a new request</button>
+</div>
+<form id="assistant-form" class="card card-body mb-3" novalidate>
+  <label class="form-label fw-semibold" for="message">Describe what you need</label>
+  <textarea class="form-control mb-2" id="message" rows="3" maxlength="2000" required
+            placeholder="For example: 20 laptops and 20 monitors for the Pune office, budget INR 12 lakh, by 16 December"></textarea>
+  <div class="mb-2 small">
+    <span class="text-secondary me-1">Try:</span>
+    {% for example in examples %}<button type="button" class="btn btn-sm btn-outline-secondary me-1 mb-1 js-example" data-text="{{ example }}">{{ example|truncatechars:48 }}</button>{% endfor %}
+  </div>
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-6 col-md-4">
+      <label class="form-label small" for="cost-center">Cost center (budget used when you do not state one)</label>
+      <select class="form-select form-select-sm" id="cost-center">
+        {% for cc in cost_centers %}<option value="{{ cc.pk }}" {% if cc.pk == default_cc %}selected{% endif %}>{{ cc.code }} &middot; {{ cc.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-3 d-grid">
+      <button class="btn btn-primary" id="ask-button" type="submit">
+        <span class="spinner-border spinner-border-sm d-none" id="spinner" aria-hidden="true"></span>
+        <span id="ask-label">Find contract items</span>
+      </button>
+    </div>
+  </div>
+  <div class="invalid-feedback d-block d-none" id="form-error"></div>
+</form>
+
+<div id="result" class="d-none" aria-live="polite">
+  <div id="fallback" class="alert alert-warning d-none"><span class="js-text"></span> <a class="alert-link js-link" href="#">Open catalogue search</a></div>
+  <div id="clarify" class="alert alert-info d-none"><i class="bi bi-question-circle"></i> <span class="js-text"></span></div>
+  <p class="mb-1 text-secondary small">Understood as: <span id="interpreted" class="fw-semibold text-body"></span></p>
+  <p id="summary" class="mb-3"></p>
+  <div id="cards" class="row g-3 mb-3"></div>
+  <div id="unmatched" class="alert alert-secondary d-none"><h2 class="h6">Not on your contract within your limit</h2><ul class="mb-0"></ul></div>
+  <div id="totals" class="card card-body d-none">
+    <div class="d-flex flex-wrap gap-4 align-items-center">
+      <div><div class="small text-secondary">Subtotal (excl. GST)</div><div class="fs-5 price" id="subtotal"></div></div>
+      <div><div class="small text-secondary" id="budget-label">Budget</div><div class="fs-5 price" id="budget"></div></div>
+      <div><span class="badge fs-6" id="headroom"></span></div>
+      <div class="ms-auto d-flex gap-2">
+        <button type="button" class="btn btn-outline-primary" id="add-to-cart"><i class="bi bi-cart-plus"></i> Add all to cart</button>
+        {% if can_prefill %}<button type="button" class="btn btn-primary" id="add-to-requisition">Add all to requisition</button>{% endif %}
+      </div>
+    </div>
+    <p class="small text-secondary mb-0 mt-2">Prices and totals come from your company's contract, not from the AI. GST (18%) is added on the requisition.</p>
+  </div>
+</div>
+{% include "assistant/_recommendation_card.html" %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/assistant.js' %}"></script>{% endblock %}

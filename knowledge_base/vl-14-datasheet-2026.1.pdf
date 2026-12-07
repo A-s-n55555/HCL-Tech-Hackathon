@@ -1,0 +1,49 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 1166 >>
+stream
+BT
+/F2 16 Tf 1 0 0 1 50 762 Tm (VL-14 Datasheet and Setup Guide) Tj
+/F1 10 Tf 1 0 0 1 50 746 Tm (Vertex Business Laptop 14, SKU VL-14. Version 2026.1.) Tj
+/F2 12 Tf 1 0 0 1 50 722 Tm (1. Specifications) Tj
+/F1 10 Tf 1 0 0 1 50 706 Tm (Processor: Intel Core i5 with 12 cores. Memory: 16 GB RAM. Storage: 512 GB SSD.) Tj
+/F1 10 Tf 1 0 0 1 50 690 Tm (Display: 14-inch Full HD anti-glare. Weight: 1.35 kg. Battery: up to 12 hours.) Tj
+/F1 10 Tf 1 0 0 1 50 674 Tm (Ports: 2 x USB-C with charging, 2 x USB-A, HDMI. Works with the DockPro USB-C Dock \(DK-C1\).) Tj
+/F2 12 Tf 1 0 0 1 50 650 Tm (2. First-time setup) Tj
+/F1 10 Tf 1 0 0 1 50 634 Tm (Connect the charger, press the power button and follow the setup screens.) Tj
+/F1 10 Tf 1 0 0 1 50 618 Tm (Sign in with your work account. Updates install automatically on first start, about 20 minutes.) Tj
+/F2 12 Tf 1 0 0 1 50 594 Tm (3. Warranty and support) Tj
+/F1 10 Tf 1 0 0 1 50 578 Tm (The VL-14 has a 3-year on-site warranty. An engineer visits the delivery site within 2 working days.) Tj
+/F1 10 Tf 1 0 0 1 50 562 Tm (Raise warranty claims through your account manager with the serial number on the base label.) Tj
+ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1614
+%%EOF

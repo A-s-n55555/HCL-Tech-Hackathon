@@ -14,3 +14,12 @@
 .badge-conf-HIGH { background: #198754; }
 .badge-conf-MEDIUM { background: #fd7e14; }
 .badge-conf-LOW { background: #6c757d; }
+
+/* Profile menu and page */
+.ph-avatar { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem;
+  border-radius: 50%; background: rgba(255, 255, 255, .2); color: #fff; font-size: .8rem; font-weight: 600; flex: none; }
+.ph-avatar-lg { width: 4rem; height: 4rem; font-size: 1.4rem; background: var(--ph-primary); }
+.ph-nav-sub { font-size: .72rem; opacity: .8; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-profile-menu { min-width: 18rem; }
+.ph-profile-facts dt { font-weight: 500; color: #6c757d; font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; }
+.ph-profile-facts dd { margin-bottom: .4rem; }

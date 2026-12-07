@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load inr %}
+{% block title %}Catalogue{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 mb-0">Contract catalogue</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'assistant:page' %}"><i class="bi bi-stars"></i> Describe what you need</a>
+</div>
+<form class="row g-2 mb-3" method="get" role="search">
+  <div class="col-md-6"><input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Search by name, SKU or spec" aria-label="Search"></div>
+  <div class="col-md-4">
+    <select class="form-select" name="category" aria-label="Category">
+      <option value="">All categories</option>
+      {% for code, label in categories %}<option value="{{ code }}" {% if code == category %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary">Search</button></div>
+</form>
+<p class="text-secondary small">{{ page.paginator.count }} item{{ page.paginator.count|pluralize }} on your company's contract. Prices exclude GST.</p>
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-white">
+  <thead><tr><th>Item</th><th>Category</th><th class="text-end">Price (INR)</th><th>Volume price</th><th>Stock</th><th style="width: 12rem">Add to cart</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td><a href="{% url 'catalog:detail' row.item.sku %}" class="fw-semibold">{{ row.item.name }}</a><div class="small text-secondary">{{ row.item.sku }} &middot; {{ row.item.key_specs }}</div></td>
+      <td>{{ row.item.get_category_display }}</td>
+      <td class="text-end price">{{ row.item.contract_unit_price|inr }}</td>
+      <td class="small">{% with last=row.tiers|last %}{% if row.tiers|length > 1 %}{{ last.unit_price|inr }} from {{ last.min_qty }}{% else %}&ndash;{% endif %}{% endwith %}</td>
+      <td>{% include "catalog/_stock_badge.html" with availability=row.availability %}</td>
+      <td>
+        <form method="post" action="{% url 'catalog:cart_add' %}" class="input-group input-group-sm">{% csrf_token %}
+          <input type="hidden" name="sku" value="{{ row.item.sku }}">
+          <input class="form-control" type="number" name="quantity" value="1" min="1" max="10000" aria-label="Quantity for {{ row.item.sku }}">
+          <button class="btn btn-outline-primary">Add</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-secondary py-4">No contract items match. Try another word or category.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if page.has_other_pages %}
+<nav aria-label="Pages"><ul class="pagination">
+  {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?q={{ q|urlencode }}&category={{ category }}&page={{ page.previous_page_number }}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="?q={{ q|urlencode }}&category={{ category }}&page={{ page.next_page_number }}">Next</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

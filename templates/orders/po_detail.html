@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load m3_tags %}
+{% block title %}{{ po.po_no }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">{{ po.po_no }}</h1><span class="badge text-bg-{{ po.status|status_badge }}">{{ po.get_status_display }}</span>
+  <span class="small text-muted">from {{ po.requisition.req_no }} &middot; {{ po.supplier.name }} &middot; issued {{ po.issued_at|date:"j M Y" }}</span>
+  {% if user.role == "BUYER" and po.status != "RECEIVED" %}<a class="btn btn-primary btn-sm ms-auto" href="{% url 'orders:receive' po.pk %}"><i class="bi bi-box-arrow-in-down"></i> Record goods receipt</a>{% endif %}
+  {% if user.role == "FINANCE" %}<a class="btn btn-outline-primary btn-sm ms-auto" href="{% url 'invoices:create' %}?po={{ po.pk }}">Record supplier invoice</a>{% endif %}
+</div>
+<div class="card mb-3"><table class="table table-sm mb-0">
+  <thead><tr><th>Item</th><th class="num">Ordered</th><th class="num">Unit price</th><th class="num">Line total</th><th class="num">Accepted</th><th class="num">Damaged</th><th class="num">Backorder</th><th>Expected</th></tr></thead>
+  {% for r in rows %}<tr><td>{{ r.line.item.name }}</td><td class="num">{{ r.line.quantity }}</td><td class="num">{{ r.line.unit_price|inr }}</td><td class="num">{{ r.line.line_total|inr }}</td>
+  <td class="num">{{ r.accepted }}</td><td class="num">{{ r.damaged }}</td><td class="num {% if r.open %}text-warning fw-semibold{% endif %}">{{ r.open }}</td>
+  <td class="small">{% if r.open %}{% if r.line.revised_date %}<s>{{ r.line.promised_date|date:"j M" }}</s> revised {{ r.line.revised_date|date:"j M" }}{% else %}{{ r.line.promised_date|date:"j M" }}{% endif %}{% else %}-{% endif %}</td></tr>{% endfor %}
+  <tr><td colspan="3">Subtotal / GST / Total</td><td class="num" colspan="5">{{ po.subtotal|inr }} / {{ po.gst|inr }} / <strong>{{ po.total|inr }}</strong></td></tr>
+</table></div>
+<div class="row g-3">
+<div class="col-md-6"><div class="card p-3"><h2 class="h6">Goods receipts</h2>
+  {% for g in po.receipts.all %}<div class="small mb-2"><strong>{{ g.grn_no }}</strong> on {{ g.received_on|date:"j M Y" }} by {{ g.received_by.name }}:
+    {% for l in g.lines.all %}{{ l.po_line.item.sku }} {{ l.qty_received }}{% if l.qty_damaged %} ({{ l.qty_damaged }} damaged){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+  {% empty %}<div class="small text-muted">None yet.</div>{% endfor %}</div></div>
+<div class="col-md-6"><div class="card p-3"><h2 class="h6">Invoices</h2>
+  {% for i in invoices %}<div class="small mb-1">{% if user.role == "FINANCE" %}<a href="{% url 'invoices:detail' i.pk %}">{{ i.invoice_no }}</a>{% else %}{{ i.invoice_no }}{% endif %} &middot; {{ i.total|inr }} <span class="badge text-bg-{{ i.status|status_badge }}">{{ i.get_status_display }}</span></div>
+  {% empty %}<div class="small text-muted">None yet.</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

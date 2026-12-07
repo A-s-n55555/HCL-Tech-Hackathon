@@ -27,11 +27,35 @@
         {% if user.role == "BUYER" %}
           <li class="nav-item"><a class="nav-link" href="{% nav_url 'catalog:cart' %}" title="Cart"><i class="bi bi-cart3"></i> Cart</a></li>
         {% endif %}
-        <li class="nav-item"><span class="navbar-text small me-3">{{ user.name }} · {{ user.get_role_display }}{% if current_org %} · {{ current_org.legal_name }}{% endif %}</span></li>
-        <li class="nav-item">
-          <form method="post" action="{% nav_url 'accounts:logout' %}" class="d-inline">{% csrf_token %}
-            <button type="submit" class="btn btn-sm btn-outline-light">Sign out</button>
-          </form>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="phProfileMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="ph-avatar" aria-hidden="true">{{ user.initials }}</span>
+            <span class="lh-sm text-start">
+              <span class="d-block small fw-semibold">{{ user.name }}</span>
+              <span class="d-block ph-nav-sub">{{ user.display_designation }}</span>
+            </span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end shadow ph-profile-menu" aria-labelledby="phProfileMenu">
+            <div class="px-3 py-2">
+              <div class="fw-semibold">{{ user.name }}</div>
+              {% if user.designation %}<div class="small">{{ user.designation }}</div>{% endif %}
+              <div class="mt-1">
+                <span class="badge text-bg-primary">{{ user.get_role_display }}</span>
+                {% if user.approver_type %}<span class="badge text-bg-info">{{ user.get_approver_type_display }}</span>{% endif %}
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <dl class="px-3 mb-0 small ph-profile-facts">
+              {% if current_org %}<dt>Company</dt><dd>{{ current_org.legal_name }}<span class="text-secondary"> · {{ current_org.org_code }}</span></dd>{% endif %}
+              {% if user.cost_center %}<dt>Cost center</dt><dd>{{ user.cost_center.code }} <span class="text-secondary">{{ user.cost_center.name }}</span></dd>{% endif %}
+              <dt>Email</dt><dd class="text-break">{{ user.email }}</dd>
+            </dl>
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item" href="{% nav_url 'accounts:profile' %}"><i class="bi bi-person-badge"></i> My profile</a>
+            <form method="post" action="{% nav_url 'accounts:logout' %}">{% csrf_token %}
+              <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Sign out</button>
+            </form>
+          </div>
         </li>
       </ul>
     </div>

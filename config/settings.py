@@ -6,6 +6,7 @@ Business numbers live in the PROCUREHUB dict and AI settings in the AI dict, so 
 read settings.PROCUREHUB["GST_RATE"] instead of hard-coding values.
 """
 import sys
+import warnings
 from pathlib import Path
 
 import environ
@@ -108,11 +109,13 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = False  # static/js/api.js reads the csrftoken cookie
 
-if not DEBUG:
+SECURE_CONTENT_TYPE_NOSNIFF = True
+# HTTPS-only cookies in production (Caddy terminates TLS). Set DJANGO_SECURE_COOKIES=0 only for the
+# plain-HTTP fallback (SITE_ADDRESS=:80) or a local run with DEBUG off.
+if env.bool("DJANGO_SECURE_COOKIES", default=not DEBUG):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_CONTENT_TYPE_NOSNIFF = True
 
 LANGUAGE_CODE = "en-in"
 TIME_ZONE = env("TIME_ZONE", default="Asia/Kolkata")
@@ -134,6 +137,9 @@ STORAGES = {
         )
     },
 }
+# staticfiles/ only exists after collectstatic (image build); its absence is fine in development.
+warnings.filterwarnings("ignore", message="No directory at")
+
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
