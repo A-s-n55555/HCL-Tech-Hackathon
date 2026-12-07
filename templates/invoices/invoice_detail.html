@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load m3_tags %}
+{% block title %}{{ inv.invoice_no }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">{{ inv.invoice_no }}</h1><span class="badge text-bg-{{ inv.status|status_badge }}">{{ inv.get_status_display }}</span>
+  <span class="small text-muted">{{ inv.supplier.name }} &middot; PO {{ inv.po.po_no }} &middot; due {{ inv.due_date|date:"j M Y" }} (Net {{ inv.organization.payment_terms_days }})</span>
+</div>
+{% if inv.hold_reason %}<div class="alert alert-danger"><strong>On hold:</strong> {{ inv.hold_reason }}</div>{% endif %}
+<div class="card mb-3"><table class="table table-sm mb-0">
+  <thead><tr><th>Item</th><th class="num">PO price</th><th class="num">Invoice price</th><th class="num">Variance</th><th class="num">Ordered</th><th class="num">Received</th><th class="num">Invoiced</th><th>Check</th></tr></thead>
+  {% for l in result.lines %}<tr><td>{{ l.name }}</td><td class="num">{{ l.po_price|inr }}</td><td class="num">{{ l.inv_price|inr }}</td>
+  <td class="num {% if not l.price_ok %}text-danger fw-semibold{% endif %}">{{ l.variance_pct|floatformat:2 }}%</td><td class="num">{{ l.ordered }}</td><td class="num">{{ l.received }}</td><td class="num">{{ l.invoiced }}{% if l.previously_invoiced %} (+{{ l.previously_invoiced }} earlier){% endif %}</td>
+  <td>{% if l.price_ok and l.qty_ok %}<i class="bi bi-check-circle text-success"></i>{% else %}<i class="bi bi-x-circle text-danger"></i>{% endif %}</td></tr>{% endfor %}
+  <tr><td colspan="7">Subtotal / GST / Total</td><td class="num">{{ inv.subtotal|inr }} / {{ inv.gst|inr }} / <strong>{{ inv.total|inr }}</strong></td></tr>
+</table></div>
+<div class="row g-3">
+<div class="col-md-6"><div class="card p-3">
+  <h2 class="h6">Release for payment (sandbox)</h2>
+  {% if inv.status == "RELEASED" %}<div class="small">Released by {{ inv.released_by.name }} on {{ inv.released_at|date:"j M Y H:i" }}.</div>
+  {% else %}<form method="post" action="{% url 'invoices:release' inv.pk %}">{% csrf_token %}
+    <button class="btn btn-success" {% if inv.status == "ON_HOLD" %}title="Held invoices cannot be released"{% endif %}>Release</button>
+    <div class="small text-muted mt-1">The three-way match is re-run on the server before release.</div></form>{% endif %}
+</div></div>
+{% if inv.status == "ON_HOLD" %}
+<div class="col-md-6"><div class="card p-3">
+  <h2 class="h6">Resolve the hold</h2>
+  <form method="post" action="{% url 'invoices:resolve' inv.pk %}">{% csrf_token %}
+    <select name="resolution" class="form-select form-select-sm mb-2">{% for c, n in resolutions %}<option value="{{ c }}">{{ n }}</option>{% endfor %}</select>
+    <textarea name="note" class="form-control form-control-sm mb-2" rows="2" placeholder="Note (required)"></textarea>
+    <button class="btn btn-outline-primary btn-sm">Save resolution</button>
+  </form>
+  {% if inv.resolution %}<div class="small mt-2">Last: {{ inv.get_resolution_display }} - {{ inv.resolution_note }}</div>{% endif %}
+</div></div>
+{% endif %}
+</div>
+{% endblock %}

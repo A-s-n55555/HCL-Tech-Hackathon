@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load m3_tags %}
+{% block title %}{{ req.req_no }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">{{ req.req_no }}</h1>
+  <span class="badge text-bg-{{ req.status|status_badge }}">{{ req.get_status_display }}</span>
+  {% if current_step %}<span class="small text-muted">Waiting for step {{ current_step.step_no }} of {{ steps|length }} ({{ current_step.approver.name }})</span>{% endif %}
+  {% if po %}<a class="ms-auto btn btn-sm btn-outline-primary" href="{% url 'orders:detail' po.pk %}">{{ po.po_no }}</a>{% endif %}
+</div>
+<div class="row g-3">
+<div class="col-lg-8">
+  <div class="card p-3 mb-3">
+    <dl class="row small mb-0">
+      <dt class="col-sm-3">Requester</dt><dd class="col-sm-9">{{ req.requester.name }}</dd>
+      <dt class="col-sm-3">Cost center</dt><dd class="col-sm-9">{{ req.cost_center }}</dd>
+      <dt class="col-sm-3">Deliver to</dt><dd class="col-sm-9">{{ req.delivery_location }}, by {{ req.required_by|date:"j M Y" }}</dd>
+      <dt class="col-sm-3">Justification</dt><dd class="col-sm-9">{{ req.justification }}</dd>
+      <dt class="col-sm-3">Source</dt><dd class="col-sm-9">{{ req.get_source_display }}</dd>
+    </dl>
+  </div>
+  <div class="card mb-3"><table class="table table-sm mb-0">
+    <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Line total</th><th>Delivery</th></tr></thead>
+    {% for l in lines %}<tr><td>{{ l.item.name }} <span class="small text-muted">{{ l.item.sku }}</span></td><td class="num">{{ l.quantity }}</td>
+      <td class="num">{{ l.unit_price|inr }}</td><td class="num">{{ l.line_total|inr }}</td>
+      <td class="small">{% if l.qty_later %}{{ l.qty_now }} now, {{ l.qty_later }} on {{ l.later_date|date:"j M" }}{% else %}All now{% endif %}</td></tr>{% endfor %}
+    <tr><td colspan="3">Subtotal</td><td class="num">{{ req.subtotal|inr }}</td><td></td></tr>
+    <tr><td colspan="3">GST 18%</td><td class="num">{{ req.gst|inr }}</td><td></td></tr>
+    <tr class="fw-bold"><td colspan="3">Total</td><td class="num">{{ req.total|inr }}</td><td></td></tr>
+  </table></div>
+  {% if steps %}
+  <div class="card p-3 mb-3"><h2 class="h6">Approval history</h2>
+    <table class="table table-sm small mb-0"><tr><th>#</th><th>Approver</th><th>Decision</th><th>When</th><th>Comment</th></tr>
+    {% for s in steps %}<tr><td>{{ s.step_no }}</td><td>{{ s.approver.name }} <span class="text-muted">({{ s.approver_type|label }})</span></td>
+      <td><span class="badge text-bg-{{ s.decision|status_badge }}">{{ s.get_decision_display }}</span></td>
+      <td>{{ s.decided_at|date:"j M H:i"|default:"-" }}</td><td>{{ s.comment }}</td></tr>{% endfor %}
+    </table></div>
+  {% endif %}
+</div>
+<div class="col-lg-4">
+  {% if editable %}
+    {% include "procurement/_budget_route.html" with cc=req.cost_center amount=req.subtotal %}
+    {% if req.requester == user %}
+    <form method="post" action="{% url 'procurement:submit' req.pk %}">{% csrf_token %}
+      <button class="btn btn-primary w-100" {% if not check.ok %}disabled{% endif %}>Submit for approval</button></form>
+    {% endif %}
+  {% endif %}
+  {% if my_step %}
+  <div class="card p-3">
+    <h2 class="h6">Your decision (step {{ my_step.step_no }})</h2>
+    <form method="post" action="{% url 'procurement:decide' my_step.pk %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <textarea name="comment" class="form-control mb-2" rows="2" placeholder="Comment (required to reject or send back)"></textarea>
+      <div class="d-flex gap-2">
+        <button name="decision" value="APPROVE" class="btn btn-success flex-fill">Approve</button>
+        <button name="decision" value="SEND_BACK" class="btn btn-outline-warning flex-fill">Send back</button>
+        <button name="decision" value="REJECT" class="btn btn-outline-danger flex-fill">Reject</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

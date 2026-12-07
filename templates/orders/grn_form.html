@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load m3_tags %}
+{% block title %}Goods receipt {{ po.po_no }}{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Record goods receipt for {{ po.po_no }}</h1>
+<form method="post" class="card">{% csrf_token %}
+<table class="table mb-0">
+  <thead><tr><th>Item</th><th class="num">Ordered</th><th class="num">Accepted so far</th><th class="num">Open</th><th style="width:140px">Received now</th><th style="width:140px">Of which damaged</th></tr></thead>
+  {% for r in rows %}<tr><td>{{ r.line.item.name }}</td><td class="num">{{ r.line.quantity }}</td><td class="num">{{ r.accepted }}</td><td class="num">{{ r.open }}</td>
+  <td><input class="form-control form-control-sm {% if errors|get_item:r.line.pk|default:'' %}is-invalid{% endif %}" type="number" min="0" max="{{ r.open }}" name="line-{{ r.line.pk }}-received" value="0" {% if not r.open %}disabled{% endif %}></td>
+  <td><input class="form-control form-control-sm" type="number" min="0" name="line-{{ r.line.pk }}-damaged" value="0" {% if not r.open %}disabled{% endif %}></td></tr>{% endfor %}
+</table>
+<div class="p-3"><button class="btn btn-primary">Save goods receipt</button> <a class="btn btn-link" href="{% url 'orders:detail' po.pk %}">Cancel</a>
+<div class="small text-muted mt-2">Accepted = received - damaged. Damaged units stay open for replacement. Anything not received stays on backorder.</div></div>
+</form>
+{% endblock %}
