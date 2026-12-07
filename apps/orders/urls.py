@@ -1,6 +1,10 @@
-"""Page URLs for orders. Owner: M3. Agreed URL names: design document section 7.2."""
-from django.urls import path  # noqa: F401
+from django.urls import path
+
+from . import views
 
 app_name = "orders"
-
-urlpatterns = []
+urlpatterns = [
+    path("", views.po_list, name="list"),
+    path("<int:pk>/", views.po_detail, name="detail"),
+    path("<int:pk>/receive/", views.record_receipt_view, name="receive"),
+]
