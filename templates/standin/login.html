@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{# STAND-IN login page (owner of the real one: M1, accounts/login.html). #}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-5">
+  <h1 class="h4 mb-3">Sign in</h1>
+  <form method="post">{% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger">Email or password is incorrect.</div>{% endif %}
+    <div class="mb-3"><label class="form-label" for="id_username">Work email</label>
+      <input class="form-control" type="email" name="username" id="id_username" required autofocus></div>
+    <div class="mb-3"><label class="form-label" for="id_password">Password</label>
+      <input class="form-control" type="password" name="password" id="id_password" required></div>
+    <button class="btn btn-primary">Sign in</button>
+  </form>
+</div></div>
+{% endblock %}

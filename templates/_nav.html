@@ -1,0 +1,17 @@
+{% load nav %}
+{# STAND-IN written by M2 (owner M1). #}
+<nav class="navbar navbar-expand-md navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="/">ProcureHub</a>
+    {% if user.is_authenticated %}
+    <ul class="navbar-nav me-auto">
+      <li class="nav-item"><a class="nav-link" href="{% nav_url 'catalog:list' %}">Catalogue</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% nav_url 'assistant:page' %}">Buying assistant</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% nav_url 'catalog:cart' %}">Cart</a></li>
+      <li class="nav-item"><a class="nav-link" href="{% nav_url 'procurement:list' %}">Requisitions</a></li>
+    </ul>
+    <span class="navbar-text me-3 small">{{ user.name }} &middot; {{ user.organization.legal_name }}</span>
+    <form method="post" action="{% nav_url 'logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light">Sign out</button></form>
+    {% endif %}
+  </div>
+</nav>

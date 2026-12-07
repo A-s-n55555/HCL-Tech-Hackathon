@@ -1,0 +1,22 @@
+# STAND-IN written by M2 (owner M1); same content as the design's .gitignore.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+db.sqlite3
+staticfiles/
+media/
+*.log
+.env
+.env.*
+!.env.example
+*.gguf
+*.safetensors
+.ollama/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
